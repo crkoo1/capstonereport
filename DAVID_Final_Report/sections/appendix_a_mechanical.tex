@@ -1,0 +1,388 @@
+\clearpage
+\section*{Appendix A: Mechanical Action Model}
+\addcontentsline{toc}{section}{Appendix A: Mechanical Action Model}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+\providecommand{\theHequation}{}
+\renewcommand{\theHequation}{A.\arabic{equation}}
+
+\subsection*{A.1 Purpose and Assumptions}
+\addcontentsline{toc}{subsection}{A.1 Purpose and Assumptions}
+
+This appendix gives the full calculation behind Section~\ref{sec:force-levels}, and Appendix~B (Section~B.1) compares the bench solenoid with it. It finds the
+average force that a push rod must apply under the key, in line with the sticker, to give the
+hammer a specified speed at let-off. The calculation is independent of the actuator: it gives the
+mechanical requirement, and any actuator can then be compared with it.
+
+The model uses these assumptions:
+\begin{enumerate}[itemsep=0pt,topsep=2pt]
+  \item The model is for one key near C4 of an upright piano.
+  \item The key, the sticker, the wippen and the hammer are rigid links, and their motion is
+        small, so the travel ratios are constant over the stroke.
+  \item The push rod is on the sticker line, so the rod and the sticker move together.
+  \item Each moving part is a lumped mass at the point where its speed is known.
+  \item The rod applies a constant average force $\bar F$ over the push distance $s$. Friction and
+        felt losses are not in the model; the safety factor in Section~A.7 covers them.
+  \item The hammer leaves the jack at let-off, so the push ends at let-off.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection*{A.2 Key Lever and Travel Ratios}
+\addcontentsline{toc}{subsection}{A.2 Key Lever and Travel Ratios}
+
+Figure~\ref{fig:lever} shows the key as a lever about the balance rail. The key front is at
+distance $L_f$ from the balance rail, and the push rod and sticker are at distance $L_r$ on the
+other side. The arm ratio is:
+\begin{equation}
+  c = \frac{L_r}{L_f}
+  \label{eq:A-c}
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth,
+      force/.style={->,very thick,red!70!black},
+      disp/.style={->,thick,blue!70!black},
+      dim/.style={<->,thin}]
+    % key
+    \fill[brown!25] (-5,0) rectangle (3,0.35);
+    \draw (-5,0) rectangle (3,0.35);
+    \node[font=\small,anchor=south west] at (-5,0.4) {key front};
+    \node[font=\small,anchor=south] at (-1.2,0.4) {key};
+    % balance rail
+    \fill[gray!40] (0,0) -- (-0.3,-0.55) -- (0.3,-0.55) -- cycle;
+    \draw (0,0) -- (-0.3,-0.55) -- (0.3,-0.55) -- cycle;
+    \fill[pattern=north east lines] (-0.6,-0.55) rectangle (0.6,-0.75);
+    \node[font=\small,anchor=east] at (-0.7,-0.6) {balance rail};
+    % sticker
+    \fill[brown!40] (2.25,0.35) rectangle (2.55,2.0);
+    \draw (2.25,0.35) rectangle (2.55,2.0);
+    \node[font=\small,anchor=west] at (2.65,1.6) {sticker (to wippen)};
+    % push rod
+    \fill[gray!60] (2.3,-1.4) rectangle (2.5,-0.05);
+    \draw (2.3,-1.4) rectangle (2.5,-0.05);
+    \node[font=\small,anchor=west] at (2.65,-0.9) {push rod};
+    % force and displacements
+    \draw[force] (2.4,-2.3) -- (2.4,-1.45);
+    \node[font=\small,red!70!black,anchor=north] at (2.4,-2.3) {$\bar F$};
+    \draw[disp] (-5.4,0.35) -- (-5.4,-0.45);
+    \node[font=\small,blue!70!black,anchor=east] at (-5.45,-0.05) {$d_f$};
+    \draw[disp] (3.3,0.0) -- (3.3,0.7);
+    \node[font=\small,blue!70!black,anchor=west] at (3.35,0.35) {$x_r$};
+    % dimensions
+    \draw[thin,dashed] (-5,-0.05) -- (-5,-1.85);
+    \draw[thin,dashed] (0,-0.8) -- (0,-1.85);
+    \draw[thin,dashed] (2.4,-2.3) -- (2.4,-1.85);
+    \draw[dim] (-5,-1.7) -- (0,-1.7) node[midway,fill=white,font=\small] {$L_f$};
+    \draw[dim] (0,-1.7) -- (2.4,-1.7) node[midway,fill=white,font=\small] {$L_r = c\,L_f$};
+  \end{tikzpicture}
+  \caption{Key lever: the push rod acts on the sticker line at arm $L_r = c\,L_f$ behind the
+  balance rail}
+  \label{fig:lever}
+\end{figure}
+
+When the rod lifts the key tail by $x_r$, the key front moves down by $x_r / c$. Thus the full key
+dip $d_f$ needs a rod travel of:
+\begin{equation}
+  d_r = c\, d_f
+  \label{eq:A-dr}
+\end{equation}
+
+The sticker lifts the wippen, and the action multiplies the sticker travel by the action ratio
+$A$ at the hammer. The action ratio is normally given relative to the key front, so the ratio of
+hammer travel $x_h$ to rod travel is:
+\begin{equation}
+  R_h = \frac{x_h}{x_r} = \frac{A}{c}
+  \label{eq:A-Rh}
+\end{equation}
+Figure~\ref{fig:chain} shows this chain of travel ratios.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth, node distance=1.9cm,
+      blk/.style={draw,rounded corners,minimum width=2.4cm,minimum height=1.0cm,align=center,font=\small}]
+    \node[blk,fill=gray!15]   (rod)  {Push rod\\ $x_r$};
+    \node[blk,fill=brown!15,right=of rod]  (key)  {Key front\\ $x_r / c$};
+    \node[blk,fill=brown!25,right=of key]  (ham)  {Hammer\\ $x_h = (A/c)\,x_r$};
+    \draw[->,thick] (rod) -- node[above,font=\small]{$\times\,1/c$} (key);
+    \draw[->,thick] (key) -- node[above,font=\small]{$\times\,A$} (ham);
+    \draw[->,thick,dashed] (rod.south) to[out=-25,in=-155] node[below,font=\small]{$R_h = A/c$} (ham.south);
+  \end{tikzpicture}
+  \caption{Travel ratios from the push rod to the hammer}
+  \label{fig:chain}
+\end{figure}
+
+The hammer travels the blow distance $b$ to the string, and let-off occurs at distance $\ell$
+before the string. The push ends at let-off, so the push distance at the rod is:
+\begin{equation}
+  s = \frac{b - \ell}{R_h} = \frac{c\,(b - \ell)}{A}
+  \label{eq:A-s}
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection*{A.3 Equivalent Mass at the Rod}
+\addcontentsline{toc}{subsection}{A.3 Equivalent Mass at the Rod}
+
+All the moving parts move together with the rod, at speeds set by the travel ratios. The kinetic
+energy of the action, written with the rod speed $v_r$, is:
+\begin{equation}
+  T = \frac{1}{2}\left[\, m_r + m_w + m_k\left(\frac{1}{c}\right)^{2} + m_h R_h^{2} \right] v_r^{2}
+    = \frac{1}{2}\, m_{eq}\, v_r^{2}
+  \label{eq:A-T}
+\end{equation}
+Thus the equivalent mass at the rod is:
+\begin{equation}
+  m_{eq} = m_r + m_w + \frac{m_k}{c^{2}} + m_h\, R_h^{2}
+  \label{eq:A-meq}
+\end{equation}
+The hammer term $m_h R_h^2$ is the largest, because the hammer moves $R_h$ times faster than the
+rod.
+
+% ---------------------------------------------------------------------
+\subsection*{A.4 Static Load at the Rod}
+\addcontentsline{toc}{subsection}{A.4 Static Load at the Rod}
+
+The key has a down-weight $W_d$: the mass at the key front that just starts the key moving. When
+the key is at rest, the weight of the key and the weight of the action on the sticker make a
+moment about the balance rail that holds the key tail down. The down-weight measures this moment:
+$M_0 = W_d\, g\, L_f$. Figure~\ref{fig:fbd} shows the free body diagrams of the key and of the
+push rod at the start of the push, when the parts are not yet moving. In
+Figure~\ref{fig:fbd}(a), the resisting moment is shown as an equivalent load $F_a$ at the sticker
+line, so that $F_a\, L_r = M_0$.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth,
+      force/.style={->,very thick,red!70!black},
+      dim/.style={<->,thin}]
+    % ---------------- (a) key ----------------
+    \fill[brown!25] (-5,0) rectangle (3,0.35);
+    \draw (-5,0) rectangle (3,0.35);
+    \node[font=\small,anchor=south] at (-2.4,0.4) {key};
+    \node[font=\small,anchor=south west] at (-5,0.4) {key front};
+    % pivot point
+    \fill (0,0) circle (1.5pt);
+    % balance rail reaction
+    \draw[force] (0,-1.1) -- (0,-0.05);
+    \node[font=\small,red!70!black,anchor=north] at (0,-1.1) {$N$};
+    % equivalent action and key load on the sticker line
+    \draw[force] (2.4,1.4) -- (2.4,0.4);
+    \node[font=\small,red!70!black,anchor=south] at (2.4,1.4) {$F_a = W_d\,g\,L_f/L_r$};
+    % rod force on key
+    \draw[force] (2.4,-1.1) -- (2.4,-0.05);
+    \node[font=\small,red!70!black,anchor=north] at (2.4,-1.1) {$F_k$};
+    % dimensions
+    \draw[thin,dashed] (-5,-0.05) -- (-5,-2.35);
+    \draw[thin,dashed] (0,-1.6) -- (0,-2.35);
+    \draw[thin,dashed] (2.4,-1.6) -- (2.4,-2.35);
+    \draw[dim] (-5,-2.2) -- (0,-2.2) node[midway,fill=white,font=\small] {$L_f$};
+    \draw[dim] (0,-2.2) -- (2.4,-2.2) node[midway,fill=white,font=\small] {$L_r$};
+    \node[font=\small\bfseries] at (-1.2,-2.9) {(a) Key};
+    % ---------------- (b) push rod ----------------
+    \begin{scope}[xshift=6.6cm]
+      \fill[gray!60] (-0.12,-1.0) rectangle (0.12,0.35);
+      \draw (-0.12,-1.0) rectangle (0.12,0.35);
+      \draw[force] (0,1.35) -- (0,0.4);
+      \node[font=\small,red!70!black,anchor=south] at (0,1.35) {$F_k$};
+      \draw[force] (0.55,-0.3) -- (0.55,-1.2);
+      \node[font=\small,red!70!black,anchor=west] at (0.6,-0.75) {$m_r\,g$};
+      \draw[force] (0,-2.0) -- (0,-1.05);
+      \node[font=\small,red!70!black,anchor=north] at (0,-2.0) {$F_0$};
+      \node[font=\small\bfseries] at (0,-2.9) {(b) Push rod};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Free body diagrams at the start of the push: (a) the key, with the equivalent action
+  and key load $F_a$, the rod force $F_k$ and the balance rail reaction $N$; (b) the push rod and
+  plunger, with the actuator force $F_0$}
+  \label{fig:fbd}
+\end{figure}
+
+For the key, the sum of the moments about the balance rail is zero. The reaction $N$ acts at the
+rail, so it has no moment:
+\begin{equation}
+  F_k\, L_r = F_a\, L_r = W_d\, g\, L_f
+  \quad\Rightarrow\quad
+  F_k = \frac{W_d\, g}{c}
+  \label{eq:A-Fk}
+\end{equation}
+
+For the push rod, the sum of the vertical forces is zero. The actuator must apply the force on the
+key and also lift the rod and the plunger. The static load at the rod is:
+\begin{equation}
+  F_0 = F_k + m_r\, g = \frac{W_d\, g}{c} + m_r\, g
+  \label{eq:A-F0}
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection*{A.5 Work--Energy Balance}
+\addcontentsline{toc}{subsection}{A.5 Work--Energy Balance}
+
+The work of the rod over the push distance gives kinetic energy to the action and lifts the static
+load:
+\begin{equation}
+  \bar F\, s = \frac{1}{2}\, m_{eq}\, v_r^{2} + F_0\, s,
+  \qquad v_r = \frac{v_h}{R_h}
+  \label{eq:A-work}
+\end{equation}
+Equation~\eqref{eq:A-work} gives the average rod force for a required hammer speed $v_h$:
+\begin{equation}
+  \bar F = F_0 + \frac{m_{eq}\, v_h^{2}}{2\, R_h^{2}\, s}
+  \label{eq:A-F}
+\end{equation}
+and the hammer speed for a given average rod force:
+\begin{equation}
+  v_h = R_h \sqrt{\frac{2\,(\bar F - F_0)\, s}{m_{eq}}}
+  \label{eq:A-vh}
+\end{equation}
+With a constant average force, the rod accelerates uniformly from rest, so the push time to
+let-off is:
+\begin{equation}
+  t_p = \frac{2\, s}{v_r} = \frac{2\, s\, R_h}{v_h}
+  \label{eq:A-t}
+\end{equation}
+Equation~\eqref{eq:A-vh} shows that the hammer speed depends on the work $(\bar F - F_0)\,s$, and
+not on the peak force. A large peak force over a very short distance does not give a fast hammer.
+
+% ---------------------------------------------------------------------
+\subsection*{A.6 Numerical Values}
+\addcontentsline{toc}{subsection}{A.6 Numerical Values}
+
+Table~\ref{tab:A-inputs} gives the input values for a key near C4, and Table~\ref{tab:A-derived}
+gives the derived values from Equations~\eqref{eq:A-Rh} to \eqref{eq:A-F0}.
+
+\begin{table}[H]
+  \centering
+  \caption{Input values for one key near C4}
+  \label{tab:A-inputs}
+  \small
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xcl}
+    \toprule
+    \textbf{Symbol} & \textbf{Description} & \textbf{Value} & \textbf{Source}\\
+    \midrule
+    $d_f$ & Key dip at the key front & 10~mm & \cite{dusenbury}\\
+    $c$   & Rod arm / key-front arm, $L_r/L_f$ & 0.6 & Estimate\\
+    $A$   & Action ratio, hammer travel / key-front travel & 5 & \cite{askenfelt}\\
+    $b$   & Hammer blow distance & 45~mm & \cite{erwin}\\
+    $\ell$& Let-off distance & 3~mm & Estimate\\
+    $m_h$ & Hammer mass & 9~g & \cite{conklin}\\
+    $m_k$ & Key mass, lumped at the key front & 30~g & Estimate\\
+    $m_w$ & Sticker and wippen mass, lumped at the rod & 20~g & Estimate\\
+    $m_r$ & Push rod and plunger mass & 30~g & Estimate\\
+    $W_d$ & Down-weight at the key front & 50~g & \cite{us5585582}\\
+    $g$   & Gravitational acceleration & 9.81~m/s$^2$ & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Derived values for one key near C4}
+  \label{tab:A-derived}
+  \small
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xl}
+    \toprule
+    \textbf{Quantity} & \textbf{Substitution} & \textbf{Result}\\
+    \midrule
+    $d_r$, Eq.~\eqref{eq:A-dr} & $0.6 \times 10$~mm & 6.0~mm\\
+    $R_h$, Eq.~\eqref{eq:A-Rh} & $5 / 0.6$ & 8.33\\
+    $s$, Eq.~\eqref{eq:A-s} & $(45 - 3)~\text{mm} / 8.33$ & 5.04~mm\\
+    $m_k/c^2$ & $30~\text{g} / 0.6^2$ & 83~g\\
+    $m_h R_h^2$ & $9~\text{g} \times 8.33^2$ & 625~g\\
+    $m_{eq}$, Eq.~\eqref{eq:A-meq} & $30 + 20 + 83 + 625$~g & 758~g\\
+    $F_0$, Eq.~\eqref{eq:A-F0} & $0.050 \times 9.81 / 0.6 + 0.030 \times 9.81$ & 1.11~N\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The hammer term is $625 / 758 = 82\,\%$ of the equivalent mass, so the hammer mass and the travel
+ratio $R_h$ are the most important inputs. The let-off distance changes $s$ directly, so it is the
+most important estimate to measure on the test piano.
+
+\paragraph{Worked example (\textit{mf}, $v_h = 3$~m/s).}
+\begin{align}
+  v_r &= \frac{3~\text{m/s}}{8.33} = 0.36~\text{m/s} \\
+  T   &= \tfrac{1}{2} (0.758~\text{kg}) (0.36~\text{m/s})^2 = 49.1~\text{mJ} \\
+  \bar F\, s &= 49.1~\text{mJ} + (1.11~\text{N})(5.04~\text{mm}) = 54.7~\text{mJ} \\
+  \bar F &= \frac{54.7~\text{mJ}}{5.04~\text{mm}} = 10.86~\text{N} \\
+  t_p &= \frac{2 \times 5.04~\text{mm}}{0.36~\text{m/s}} = 28~\text{ms}
+\end{align}
+
+Table~\ref{tab:A-results} gives the same calculation for each dynamic level. The hammer speeds
+come from measured piano data: approximately 1~m/s for \textit{p} and 4~m/s to 5~m/s for \textit{f}
+to \textit{ff} \cite{askenfelt,goebl}, within a full range of 0.32~m/s to 6.4~m/s \cite{rhodes}. The
+other levels are interpolated, because no standard maps dynamic marks to hammer speed.
+
+\begin{table}[H]
+  \centering
+  \caption{Required average rod force and push time for each dynamic level}
+  \label{tab:A-results}
+  \small
+  \begin{tabularx}{\linewidth}{l*{7}{>{\centering\arraybackslash}X}}
+    \toprule
+    \textbf{Level} & \textbf{$v_h$ (m/s)} & \textbf{$v_r$ (m/s)} & \textbf{$T$ (mJ)} &
+    \textbf{$\bar F s$ (mJ)} & \textbf{$\bar F$ (N)} & \textbf{$SF\,\bar F$ (N), $SF = 1.3$} & \textbf{$t_p$ (ms)}\\
+    \midrule
+    \textit{pp} & 0.5 & 0.06 & 1.4   & 7.0   & 1.38  & 1.8  & 168\\
+    \textit{p}  & 1   & 0.12 & 5.5   & 11.1  & 2.19  & 2.8  & 84\\
+    \textit{mp} & 2   & 0.24 & 21.8  & 27.4  & 5.44  & 7.1  & 42\\
+    \textit{mf} & 3   & 0.36 & 49.1  & 54.7  & 10.86 & 14.1 & 28\\
+    \textit{f}  & 4   & 0.48 & 87.4  & 92.9  & 18.44 & 24.0 & 21\\
+    \textit{ff} & 5   & 0.60 & 136.5 & 142.0 & 28.18 & 36.6 & 17\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection*{A.7 Safety Factor}
+\addcontentsline{toc}{subsection}{A.7 Safety Factor}
+
+The model has no friction, no felt compression and no variation between keys. The design force is
+therefore the model force multiplied by a safety factor:
+\begin{equation}
+  F_{req} = SF \cdot \bar F, \qquad SF = 1.3
+  \label{eq:A-SF}
+\end{equation}
+The safety factor covers friction at the balance rail and the front rail pins, compression of the
+felts, differences between keys and the loss of actuator force when it is hot. The push distance
+$s$ is fixed by the geometry, so the same factor applies to the work.
+
+% ---------------------------------------------------------------------
+\subsection*{A.8 Nomenclature}
+\addcontentsline{toc}{subsection}{A.8 Nomenclature}
+
+\begin{table}[H]
+  \centering
+  \caption{Nomenclature for the action model}
+  \label{tab:A-nomenclature}
+  \small
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xl}
+    \toprule
+    \textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+    \midrule
+    $A$ & Action ratio, hammer travel / key-front travel & --\\
+    $b$, $\ell$ & Hammer blow distance, let-off distance & m\\
+    $c$ & Arm ratio $L_r / L_f$ & --\\
+    $d_f$, $d_r$ & Key dip at the key front, rod travel for full key dip & m\\
+    $\bar F$ & Average rod force over the push distance & N\\
+    $F_0$ & Static load at the rod & N\\
+    $F_a$ & Equivalent action and key load at the sticker line & N\\
+    $F_k$ & Force of the push rod on the key & N\\
+    $N$ & Reaction at the balance rail & N\\
+    $F_{req}$ & Design rod force, with safety factor & N\\
+    $L_f$, $L_r$ & Key-front arm, rod arm (from the balance rail) & m\\
+    $m_h, m_k, m_w, m_r$ & Hammer, key, sticker and wippen, rod and plunger mass & kg\\
+    $m_{eq}$ & Equivalent mass at the rod & kg\\
+    $R_h$ & Hammer travel / rod travel & --\\
+    $s$ & Push distance at the rod to let-off & m\\
+    $SF$ & Safety factor & --\\
+    $T$ & Kinetic energy of the action at let-off & J\\
+    $t_p$ & Push time to let-off & s\\
+    $v_h$, $v_r$ & Hammer speed and rod speed at let-off & m/s\\
+    $W_d$ & Down-weight at the key front & kg\\
+    $x_h$, $x_r$ & Hammer travel, rod travel & m\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\renewcommand{\theequation}{\arabic{equation}}
+

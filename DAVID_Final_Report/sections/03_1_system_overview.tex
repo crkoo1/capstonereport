@@ -1,0 +1,47 @@
+\subsection{System Overview}
+\label{sec:system-overview}
+
+A student sits down at the piano to practise. D.A.V.I.D demonstrates the correct way to play a
+song. Then, once the student has played the piece, it gives feedback on the timing and the notes
+that the student played. Figure~\ref{fig:system-overview} shows the block diagram of the full
+system.
+
+\reportfigure[0.95\linewidth]{system_overview.png}{Block diagram of the full system}{fig:system-overview}
+
+The system has four parts:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item \textbf{Actuation} plays the keys at the right time.
+  \item \textbf{Evaluation} critiques the student's playing and produces the feedback.
+  \item \textbf{Feedback} is a display that lets the student learn from their mistakes.
+  \item \textbf{The piano} remains unchanged. It is just a piano.
+\end{itemize}
+
+\textbf{Demonstration mode.} The student picks a song from the songs saved in the system's
+database. The Raspberry Pi sends timed key presses ahead of time to the Arduino Nano Every, whose
+sole job is to play notes on time. The Arduino sends signals over I\textsuperscript{2}C to the
+PCA9685 driver boards, and each PCA9685 switches the MOSFETs that actuate the solenoids at the right
+time. The solenoid moves and pushes the key, which causes the hammer to hit the string and make the
+sound.
+
+\textbf{Feedback mode.} The student plays the passage, and a single microphone records it. The
+evaluation compares what the student played with the reference. The feedback will be shown on a
+touchscreen on the piano, which will highlight wrong notes and may show a score. The exact
+feedback format and the student controls have not yet been decided.
+
+\textbf{Design rationale.} The system is split between a Raspberry Pi and an Arduino because
+timing is critical. A general-purpose operating system adds timing jitter (one command was delayed
+by 15.9~ms in testing, Section~\ref{sec:test-playback}), so a microcontroller times the strikes.
+With a separate Arduino, each part is responsible for one job, instead of the Raspberry Pi being
+responsible for everything. The Arduino is only responsible for striking the right key at the right
+time. Because a softer note takes longer for its hammer to reach the string, the Raspberry Pi must
+send each command early by the planner lead time, which is up to 262~ms
+(Section~\ref{sec:software}).
+
+The team chose one microphone instead of a sensor on every key, to avoid adding many sensors, which
+the budget does not allow. One microphone does a good enough job, because the primary focus of the
+project is demonstration. Feedback is still helpful, so the team added one microphone, and the
+sensing can be upgraded in future work.
+
+\textbf{Current status.} The software currently runs on a laptop, and a Raspberry Pi will be used
+in the final build. The solenoids for the final build have not yet arrived, so no modules exist yet.
+

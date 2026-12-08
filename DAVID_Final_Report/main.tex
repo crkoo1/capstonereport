@@ -1,0 +1,130 @@
+% =====================================================================
+%  MTE 481 Final Design Report -- Group 29 -- D.A.V.I.D
+%  Compile with pdflatex (run twice so that the table of contents,
+%  lists of figures and tables, and cross-references update).
+%  Put the pictures in a folder named "figures" next to this file,
+%  with the file names given in each \reportfigure command.
+%
+%  The text of the report is in the folder "sections", one file for each
+%  part, in the order of the \input lines below. Edit the text there.
+%  This file holds only the packages, the settings and the order.
+% =====================================================================
+\documentclass[12pt,letterpaper]{article}
+
+% ---------- Page and fonts ----------
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{amsmath,booktabs,tabularx,array,float,enumitem,tikz}
+\usetikzlibrary{arrows.meta,patterns,positioning,calc,backgrounds}
+\usepackage[siunitx,RPvoltages,american]{circuitikz}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{needspace}
+\usepackage{xltabular}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{2em}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+
+% ---------- Tables and figures ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{position=bottom}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% ---------- Lists, colours, links ----------
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% ---------- Headings: 1.0, 1.1, 1.1.1 (Waterloo style) ----------
+\renewcommand{\thesection}{\arabic{section}.0}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+
+% ---------- Table of contents ----------
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecnumwidth}{2.6em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftsubsubsecnumwidth}{3.4em}
+
+% ---------- Writing prompts (delete each one when its section is written) ----------
+% Set \drafttrue to show the grey writing prompts, \draftfalse to hide them.
+\newif\ifdraft
+\draftfalse
+\newcommand{\prompt}[1]{\ifdraft{\color{gray}\itshape [#1]}\fi}
+
+% ---------- Figures ----------
+% \reportfigure[width]{file name}{caption}{label}
+% Inserts figures/<file name>. The file must be uploaded to the figures folder.
+\newcommand{\reportfigure}[4][0.75\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1]{figures/#2}%
+    \caption{#3}
+    \label{#4}
+  \end{figure}}
+% \reportfigureS[width]{file name}{short caption}{caption}{label}
+% Same as \reportfigure, but the List of Figures shows the short caption.
+\newcommand{\reportfigureS}[5][0.75\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1]{figures/#2}%
+    \caption[#3]{#4}
+    \label{#5}
+  \end{figure}}
+% \placeholderfigure[width]{file name}{caption}{label}
+% Shows a grey box for a picture that is not uploaded yet.
+\newcommand{\placeholderfigure}[4][0.75\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{gray}{gray!8}{\parbox[c][5cm][c]{#1}{\centering\small\color{gray}%
+      Insert picture: figures/\detokenize{#2}}}%
+    \caption{#3}
+    \label{#4}
+  \end{figure}}
+
+% =====================================================================
+\begin{document}
+
+\input{sections/titlepage}
+\input{sections/frontmatter}
+\input{sections/01_introduction}
+\input{sections/02_alternatives}
+\input{sections/03_0_detailed_design_intro}
+\input{sections/03_1_system_overview}
+\input{sections/03_2_mechanical}
+\input{sections/03_3_electrical}
+\input{sections/03_4_software}
+\input{sections/03_5_feedback}
+\input{sections/03_6_components}
+\input{sections/04_design_analysis}
+\input{sections/05_verification}
+\input{sections/06_project_management}
+\input{sections/07_teamwork}
+\input{sections/08_conclusions}
+\input{sections/09_recommendations}
+\input{sections/references}
+\input{sections/appendix_a_mechanical}
+\input{sections/appendix_b_electrical}
+\input{sections/appendix_c_bom}
+\input{sections/appendix_d_drawings}
+\end{document}

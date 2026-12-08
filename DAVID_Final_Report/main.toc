@@ -1,0 +1,96 @@
+\contentsline {section}{Executive Summary}{ii}{Doc-Start}%
+\contentsline {section}{List of Figures}{vi}{Doc-Start}%
+\contentsline {section}{List of Tables}{vii}{Doc-Start}%
+\contentsline {section}{\numberline {1.0}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background \& Motivation}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Needs Assessment}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Problem Statement}{1}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Objectives}{2}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Constraints}{2}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}Criteria}{3}{subsection.1.6}%
+\contentsline {subsection}{\numberline {1.7}Patent Review}{3}{subsection.1.7}%
+\contentsline {subsubsection}{\numberline {1.7.1}US5756910A: Solenoid Drive for a Player Piano}{4}{subsubsection.1.7.1}%
+\contentsline {subsubsection}{\numberline {1.7.2}US7238868B2: Retrofitting Solenoids under the Keys}{5}{subsubsection.1.7.2}%
+\contentsline {subsubsection}{\numberline {1.7.3}US8338684B2: Music Instruction and Assessment}{6}{subsubsection.1.7.3}%
+\contentsline {subsubsection}{\numberline {1.7.4}Impact on the Design}{7}{subsubsection.1.7.4}%
+\contentsline {section}{\numberline {2.0}Alternate Solutions and Design Selection}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Actuation Options}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Selection of Actuation Mechanism}{9}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Sensing Options}{11}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Selection of Sensing Option}{12}{subsection.2.4}%
+\contentsline {section}{\numberline {3.0}Detailed Design}{13}{section.3}%
+\contentsline {subsection}{\numberline {3.1}System Overview}{13}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Mechanical Design}{15}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Actuator Selection}{15}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Actuation Layout and Force Path}{15}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Mounting and Installation}{16}{subsubsection.3.2.3}%
+\contentsline {subsubsection}{\numberline {3.2.4}Rest Gap and Stroke}{17}{subsubsection.3.2.4}%
+\contentsline {subsubsection}{\numberline {3.2.5}Force Required for Each Dynamic Level}{18}{subsubsection.3.2.5}%
+\contentsline {subsubsection}{\numberline {3.2.6}Actuator Force Check}{19}{subsubsection.3.2.6}%
+\contentsline {subsubsection}{\numberline {3.2.7}Structural Verification}{20}{subsubsection.3.2.7}%
+\contentsline {subsubsection}{\numberline {3.2.8}Summary}{21}{subsubsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.3}Electrical Design}{22}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Signal Path}{23}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Driver Board (PCB3, rev C2)}{24}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Solenoid}{26}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Power Supply and Budget}{28}{subsubsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.4}Software Architecture}{28}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Feedback System}{31}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Component Selection}{33}{subsection.3.6}%
+\contentsline {section}{\numberline {4.0}Design Analysis}{35}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Key Press Timing}{35}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Solenoid Striking Speed}{37}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Test Setup}{37}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Method}{37}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Results}{38}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}Link to the Criteria}{39}{subsubsection.4.2.4}%
+\contentsline {subsubsection}{\numberline {4.2.5}Limitations}{39}{subsubsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.3}Velocity Control Granularity}{40}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Heat and Noise}{40}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Heat}{40}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Noise}{42}{subsubsection.4.4.2}%
+\contentsline {section}{\numberline {5.0}Design Verification and Proof of Concept}{43}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Tests and Results}{43}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}Transcription Accuracy (Feedback Path)}{43}{subsubsection.5.1.1}%
+\contentsline {subsubsection}{\numberline {5.1.2}Command Generation and Safety (Simulation)}{44}{subsubsection.5.1.2}%
+\contentsline {subsubsection}{\numberline {5.1.3}Firmware Response on the Microcontroller}{44}{subsubsection.5.1.3}%
+\contentsline {subsubsection}{\numberline {5.1.4}Solenoid Playback Timing (Hardware)}{45}{subsubsection.5.1.4}%
+\contentsline {subsubsection}{\numberline {5.1.5}Solenoid Characterization}{46}{subsubsection.5.1.5}%
+\contentsline {subsubsection}{\numberline {5.1.6}Open Items}{47}{subsubsection.5.1.6}%
+\contentsline {subsection}{\numberline {5.2}Compliance with Objectives and Constraints}{48}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Final Design Summary and Expected Performance}{50}{subsection.5.3}%
+\contentsline {section}{\numberline {6.0}Project Management}{51}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Schedule}{51}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Budget and Expected Costs}{52}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Risks}{53}{subsection.6.3}%
+\contentsline {section}{\numberline {7.0}Teamwork}{55}{section.7}%
+\contentsline {section}{\numberline {8.0}Conclusions}{56}{section.8}%
+\contentsline {section}{\numberline {9.0}Recommendations}{57}{section.9}%
+\contentsline {section}{References}{59}{Item.13}%
+\contentsline {section}{Appendix A: Mechanical Action Model}{61}{Item.13}%
+\contentsline {subsection}{A.1 Purpose and Assumptions}{61}{section*.44}%
+\contentsline {subsection}{A.2 Key Lever and Travel Ratios}{61}{Item.19}%
+\contentsline {subsection}{A.3 Equivalent Mass at the Rod}{63}{equation.A.4}%
+\contentsline {subsection}{A.4 Static Load at the Rod}{63}{equation.A.6}%
+\contentsline {subsection}{A.5 Work--Energy Balance}{64}{equation.A.8}%
+\contentsline {subsection}{A.6 Numerical Values}{64}{equation.A.12}%
+\contentsline {paragraph}{Worked example (\textit {mf}, $v_h = 3$~m/s).}{65}{table.caption.49}%
+\contentsline {subsection}{A.7 Safety Factor}{66}{table.caption.50}%
+\contentsline {subsection}{A.8 Nomenclature}{67}{equation.A.18}%
+\contentsline {section}{Appendix B: Electrical Calculations}{68}{table.caption.51}%
+\contentsline {subsection}{B.0 Design Overview}{68}{section*.52}%
+\contentsline {subsection}{B.1 Strike Energy and Solenoid Force}{68}{section*.52}%
+\contentsline {subsection}{B.2 Striking Speed and Timing}{70}{figure.caption.54}%
+\contentsline {subsection}{B.3 Power Budget and Supply Sizing}{71}{table.caption.56}%
+\contentsline {subsection}{B.4 24~V Distribution and Fuses}{73}{table.caption.57}%
+\contentsline {subsection}{B.5 MOSFET Selection and Gate Drive}{73}{table.caption.57}%
+\contentsline {subsection}{B.6 Turn-off Clamp}{75}{figure.caption.59}%
+\contentsline {subsection}{B.7 Input Protection and Small Parts}{77}{figure.caption.61}%
+\contentsline {subsection}{B.8 PCB Copper: Track Width, Vias and Clearance}{78}{figure.caption.61}%
+\contentsline {subsection}{B.9 I\textsuperscript {2}C Bus}{80}{figure.caption.65}%
+\contentsline {subsection}{B.10 Thermal Model and Limiter}{81}{figure.caption.67}%
+\contentsline {subsection}{B.11 Driver Board against Off-the-Shelf Modules}{85}{figure.caption.71}%
+\contentsline {section}{Appendix C: Bill of Materials}{86}{figure.caption.71}%
+\contentsline {subsection}{C.1 Price Check at Mouser and LCSC}{89}{table.39}%
+\contentsline {subsection}{C.2 Purchases Made So Far}{90}{table.caption.72}%
+\contentsline {section}{Appendix D: Engineering Drawings}{92}{table.42}%

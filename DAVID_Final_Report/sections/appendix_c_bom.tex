@@ -1,0 +1,230 @@
+\clearpage
+\section*{Appendix C: Bill of Materials}
+\addcontentsline{toc}{section}{Appendix C: Bill of Materials}
+
+Table~\ref{tab:C0} gives the full system bill of materials for 88 keys. It is a rough estimate,
+because the mechanical design is not final. Prices are in CAD, before tax. Items marked
+``bought'' are in the team's expense sheet (Table~\ref{tab:C4}). Items marked ``quote'' use a store
+price that the team checked. Items marked ``estimate'' use a typical Canadian retail price. The
+other tables give the bill of materials for one driver board (PCB3 rev C2, BOM~V3) and its supply
+(Table~\ref{tab:C1}). The board parts were checked on DigiKey.ca on November~18, 2026, and the
+supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees with the
+146.79~CAD in Section~\ref{sec:components}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{1.5cm}rr>{\raggedright\arraybackslash}p{1.9cm}}
+  \caption{Full system bill of materials, 88 keys (rough estimate)}\label{tab:C0}\\
+  \toprule
+  \textbf{Item} & \textbf{Description} & \textbf{Qty} & \textbf{Unit cost (CAD)} & \textbf{Total (CAD)} & \textbf{Source / status}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Item} & \textbf{Description} & \textbf{Qty} & \textbf{Unit cost (CAD)} & \textbf{Total (CAD)} & \textbf{Source / status}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{6}{l}{\textit{Actuation}}\\
+  Solenoids & JF-1039B, 24~V, 0.4~A (88 keys plus 2 spares) & 90 & 5.87 & 528.34 & Bought\\
+  Sample solenoid & JF-1039B bench-test unit (25.4~$\Omega$) & 1 & 42.62 & 42.62 & Bought\\
+  \midrule
+  \multicolumn{6}{l}{\textit{Mechanical}}\\
+  Rail & Aluminum T-slot extrusion 2040, 6063-T5, one length of about 1.25~m to cover about 1240~mm & 1 & 0.00 & 0.00 & Free (machine shop)\\
+  Mounting boards & Laser-cut acrylic, 450~mm $\times$ 167~mm $\times$ 5~mm (Appendix~D) & 3 & 15.00 & 45.00 & Estimate\\
+  Push rods & Stainless-steel rod, 3~mm, cut to length (material to be confirmed) & 88 & 0.45 & 40.00 & Estimate\\
+  Felt pads & Felt sheet, cut for the push-rod tips & 88 & 0.14 & 12.00 & Estimate\\
+  O-rings & Nitrile, 8 $\times$ 4 $\times$ 2~mm & 200 & 0.07 & 14.81 & Bought\\
+  Solenoid fasteners & M3 screws and nuts, 2 for each solenoid & 180 + 180 & -- & 18.00 & Estimate\\
+  Board fasteners & T-nuts and M5 screws for the boards on the extrusion & 12 + 12 & -- & 12.00 & Estimate\\
+  Rail fasteners & Wood screws or lag bolts, rail to piano & 8 & 1.25 & 10.00 & Estimate\\
+  Keytops & Piano keytop heads, ivory & 6 & 3.12 & 18.72 & Bought\\
+  Wood glue & 118~mL & 1 & 7.88 & 7.88 & Bought\\
+  \midrule
+  \multicolumn{6}{l}{\textit{Electrical}}\\
+  Driver-board parts & Board parts subtotal of Table~\ref{tab:C1} & 6 & 82.26 & 493.56 & Quote (DigiKey)\\
+  PCB fabrication & PCB3 rev C2, 4 layers, order of 10 boards & 1 & 100.00 & 100.00 & Estimate\\
+  Mating connectors & JST XH housings and crimps for each board & 6 & 5.00 & 30.00 & Estimate\\
+  Power supply & Mean Well LRS-350-24 & 1 & 44.53 & 44.53 & Quote (Amazon.ca)\\
+  Distribution block & Fused block, one fuse for each board & 1 & 25.00 & 25.00 & Estimate\\
+  Trunk wire & 14~AWG, red and black & 3~m & 5.00 & 15.00 & Estimate\\
+  Board wire & 16~AWG, one pair for each board & 10~m & 2.00 & 20.00 & Estimate\\
+  Coil wire & JST crimp wire, 22~AWG, about 0.4~m for each of the 88 coils & 35~m & 0.86 & 30.00 & Estimate\\
+  Microcontroller & Arduino Nano Every & 1 & 24.00 & 24.00 & Estimate\\
+  Prototype parts & MOSFET modules, Schottky diodes, PCA9685 boards, USB cables & 1 lot & 84.28 & 84.28 & Bought\\
+  \midrule
+  \multicolumn{6}{l}{\textit{Computing and feedback}}\\
+  Raspberry Pi & Raspberry Pi 5 with supply and card (free if the team already has one) & 1 & 125.00 & 125.00 & Estimate\\
+  Touchscreen & Raspberry Pi touchscreen & 1 & 0.00 & 0.00 & Free (existing)\\
+  Microphone & For the feedback system & 1 & 100.00 & 100.00 & Estimate\\
+  \midrule
+  & & & & \textbf{696.65} & \textbf{Total bought}\\
+  & & & & \textbf{1{,}144.09} & \textbf{Total expected remaining}\\
+  & & & & \textbf{1{,}840.74} & \textbf{Total expected project cost}\\
+  & & & & \textbf{359.26} & \textbf{Remaining budget (2{,}200 CAD)}\\
+\end{longtable}
+}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}lrr}
+  \caption{Bill of materials, one board}\label{tab:C1}\\
+  \toprule
+  \textbf{Ref} & \textbf{Qty} & \textbf{Part number} & \textbf{Description} & \textbf{Supplier} & \textbf{Unit} & \textbf{Total}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Ref} & \textbf{Qty} & \textbf{Part number} & \textbf{Description} & \textbf{Supplier} & \textbf{Unit} & \textbf{Total}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  U1 & 1 & PCA9685PW,118 & 16-channel PWM driver, I\textsuperscript{2}C, TSSOP-28 & DigiKey & 7.20 & 7.20\\
+  Q1--Q16 & 16 & IRL540NSTRLPBF & 100~V logic-level MOSFET, D2PAK & DigiKey & 2.384 & 38.14\\
+  D1--D16 & 16 & B360-13-F & 60~V 3~A Schottky, SMC & DigiKey & 0.643 & 10.29\\
+  D21--D36 & 16 & SMBJ5359B-TP & 24~V 5~W Zener, SMB & DigiKey & 0.68 & 10.88\\
+  D17 & 1 & 1.5SMC33A & 33~V TVS, SMC & DigiKey & 1.63 & 1.63\\
+  D18, D19 & 2 & APT2012SURCK & Red LED, 0805 & DigiKey & 0.33 & 0.66\\
+  R (220~$\Omega$) & 16 & RC0805FR-07220RL & 220~$\Omega$ 1\,\% 0805 & DigiKey & 0.063 & 1.01\\
+  R (10~k$\Omega$) & 21 & RC0805FR-0710KL & 10~k$\Omega$ 1\,\% 0805 & DigiKey & 0.06 & 1.26\\
+  R (4.7~k$\Omega$) & 2 & RC0805FR-074K7L & 4.7~k$\Omega$ 1\,\% 0805 & DigiKey & 0.16 & 0.32\\
+  R (1~k$\Omega$) & 1 & RC0805FR-071KL & 1~k$\Omega$ 1\,\% 0805 & DigiKey & 0.16 & 0.16\\
+  C1 & 1 & EEU-FC1H102 & 1000~$\mu$F 50~V electrolytic, 16~mm & DigiKey & 3.34 & 3.34\\
+  C2, C3 & 2 & C0805C104K5RACTU & 100~nF 50~V X7R 0805 & DigiKey & 0.27 & 0.54\\
+  C4 & 1 & GRM31CR71E106KA12K & 10~$\mu$F 25~V X7R 1206 & DigiKey & 0.49 & 0.49\\
+  J1 & 1 & 1715721 & 2-pin 5.08~mm screw terminal (24~V in) & DigiKey & 1.72 & 1.72\\
+  F1 & 1 & 3568 & Mini blade fuse holder & DigiKey & 1.68 & 1.68\\
+  F1 & 1 & 0297010.WXNV & 10~A mini blade fuse & DigiKey & 0.58 & 0.58\\
+  J2 & 1 & B5B-XH-A & 5-pin JST XH header (Nano link) & DigiKey & 0.30 & 0.30\\
+  J3--J18 & 16 & B2B-XH-A & 2-pin JST XH header (solenoids) & DigiKey & 0.129 & 2.06\\
+  \midrule
+  & & & \textbf{Board parts subtotal} & & & \textbf{82.26}\\
+  \midrule
+  -- & 1 + 16 + 37 & XHP-5, XHP-2, SXH-001T-P0.6 & JST mating housings and crimps (estimate) & DigiKey & & 5.00\\
+  -- & & & Shipping (order under 100~CAD) & DigiKey & & 15.00\\
+  PSU & 1 & LRS-350-24 & 24~V 350~W supply, free shipping & Amazon.ca & 44.53 & 44.53\\
+  \midrule
+  & & & \textbf{Total, before tax} & & & \textbf{146.79}\\
+\end{longtable}
+}
+
+\textbf{Notes.}
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item The board has 118 parts plus 4 mounting holes: 98 surface-mount and 20 through-hole. Solder
+        jumpers JP1--JP3 and the mounting holes have no part to buy.
+  \item C4 is a Murata part because the Kemet part is out of stock until April 2027.
+  \item J1 was on backorder at DigiKey on November~18 (expected December~3).
+  \item The connector price is an estimate. Confirm it in the DigiKey cart.
+\end{itemize}
+
+\subsection*{C.1 Price Check at Mouser and LCSC}
+\addcontentsline{toc}{subsection}{C.1 Price Check at Mouser and LCSC}
+
+The team priced the same BOM at Mouser.ca and LCSC on November~18, 2026, the same day as DigiKey.
+Table~\ref{tab:C2} gives the cost of each line at each store. LCSC prices are in USD, converted at
+1.41~CAD per USD. The notes mark lines that are not the exact BOM part, or that must be bought in a
+larger quantity than needed.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.2cm}rrrr>{\raggedright\arraybackslash}p{6.2cm}}
+  \caption{Board parts at three suppliers, one board (CAD, before tax)}\label{tab:C2}\\
+  \toprule
+  \textbf{Ref} & \textbf{Qty} & \textbf{DigiKey} & \textbf{Mouser} & \textbf{LCSC} & \textbf{Notes}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Ref} & \textbf{Qty} & \textbf{DigiKey} & \textbf{Mouser} & \textbf{LCSC} & \textbf{Notes}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  U1 & 1 & 7.20 & 5.79 & 4.63 & Mouser out of stock until December~9\\
+  Q1--Q16 & 16 & 38.14 & 27.84 & 25.12 & \\
+  D1--D16 & 16 & 10.29 & 7.28 & 5.26 & LCSC minimum 20\\
+  D21--D36 & 16 & 10.88 & -- & 1.69 & Mouser: quote only. LCSC: BORN copy, not the MCC part\\
+  D17 & 1 & 1.63 & 1.47 & 0.43 & Mouser and LCSC: Vishay 1.5SMC33A-E3\\
+  D18, D19 & 2 & 0.66 & 0.52 & 0.74 & Mouser and LCSC: Lite-On LED. LCSC minimum 20\\
+  R (220~$\Omega$) & 16 & 1.01 & 0.46 & 0.63 & LCSC minimum 100\\
+  R (10~k$\Omega$) & 21 & 1.26 & 0.55 & 0.69 & LCSC minimum 100\\
+  R (4.7~k$\Omega$) & 2 & 0.32 & 0.29 & 0.92 & LCSC minimum 100\\
+  R (1~k$\Omega$) & 1 & 0.16 & 0.14 & 0.41 & LCSC minimum 100\\
+  C1 & 1 & 3.34 & 3.04 & 0.29 & LCSC: Samyoung, third-party seller\\
+  C2, C3 & 2 & 0.54 & 0.40 & 0.78 & LCSC: Yageo\\
+  C4 & 1 & 0.49 & 1.12 & 1.37 & DigiKey: Murata. Mouser and LCSC: Yageo\\
+  J1 & 1 & 1.72 & 1.67 & 0.60 & DigiKey backorder until December~3\\
+  F1 holder & 1 & 1.68 & 1.78 & 52.93 & LCSC: out of stock, minimum 71 from a third-party seller\\
+  F1 fuse & 1 & 0.58 & 0.48 & 0.78 & LCSC minimum 5\\
+  J2 & 1 & 0.30 & 0.29 & 0.64 & LCSC minimum 5\\
+  J3--J18 & 16 & 2.06 & 2.00 & 1.11 & LCSC minimum 20\\
+  \midrule
+  \textbf{Subtotal} & & \textbf{82.26} & \textbf{55.12} & \textbf{99.02} & Board parts (Mouser without the Zener diode)\\
+\end{longtable}
+}
+
+On parts alone, Mouser is 27.14~CAD less expensive than DigiKey. LCSC would be less expensive still
+if not for the fuse holder, which it only sells in a lot of 71 (52.93~CAD). Without that line, LCSC
+comes to 46.09~CAD. But parts are only part of the cost. Table~\ref{tab:C3} adds the Zener diode,
+the mating connectors, the 24~V supply and shipping for each way of placing the order.
+
+\begin{table}[H]
+  \centering
+  \caption{Full order for one board (CAD, before tax)}
+  \label{tab:C3}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}r>{\raggedright\arraybackslash}p{1.9cm}rX}
+    \toprule
+    \textbf{Order} & \textbf{Parts and supply} & \textbf{Shipping} & \textbf{Total} & \textbf{Problem}\\
+    \midrule
+    1. DigiKey: board and connectors. Amazon.ca: supply (chosen) & 131.79 & 15.00 & 146.79 & None. J1 was on backorder until December~3.\\
+    2. Mouser: everything except the Zener diode. DigiKey: Zener diode & 114.90 & 15.00 & 129.90 & Mouser has the supply on backorder with a long lead time.\\
+    3. Mouser: board and connectors. DigiKey: Zener diode. Amazon.ca: supply & 114.21 & 35.00 & 149.21 & Two shipping charges. 2.42~CAD more than order~1.\\
+    4. LCSC: board. Amazon.ca: supply & 143.55 & $\approx$35--56 (est.) + duty & $\approx$179--200 & Fuse holder minimum 71, Zener diode is not the MCC part, connectors not priced.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Order~2 is 16.89~CAD less expensive than order~1, but it depends on a supply that Mouser cannot ship.
+Of the orders that the team can place now, order~1 is the least expensive. So the board parts and
+connectors come from DigiKey, and the supply comes from Amazon.ca (Section~\ref{sec:components}).
+
+\subsection*{C.2 Purchases Made So Far}
+\addcontentsline{toc}{subsection}{C.2 Purchases Made So Far}
+
+Table~\ref{tab:C4} lists what the team has bought so far, from the team's expense sheet
+(December~8, 2026). Amounts are what the team paid in CAD, including tax and shipping where the
+order had them. USD orders were converted at the rate recorded in the sheet. The early electrical
+parts were for the bench tests and the module prototype. The 90 solenoids are for the final build.
+The DigiKey parts, the bare PCB and the 24~V supply in Table~\ref{tab:C1} are not in the sheet yet.
+The team got the Raspberry Pi touchscreen for free, so it is not in the table.
+
+{\footnotesize
+\begin{longtable}{l>{\raggedright\arraybackslash}p{3.8cm}l>{\raggedright\arraybackslash}p{3.4cm}lr}
+  \caption{Purchases to date}\label{tab:C4}\\
+  \toprule
+  \textbf{Date} & \textbf{Item} & \textbf{Vendor} & \textbf{Used for} & \textbf{Paid by} & \textbf{Amount (CAD)}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Date} & \textbf{Item} & \textbf{Vendor} & \textbf{Used for} & \textbf{Paid by} & \textbf{Amount (CAD)}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  2026-08-17 & JF-1039B 24~V solenoid (1) & Alibaba & Test unit for the bench tests (Sections~\ref{sec:striking-speed} and~\ref{sec:test-solenoid}) & Chris & 42.62\\
+  2026-09-17 & Low-voltage MOSFET switch module & Amazon.ca & Driver for the first coil tests & Chris & 12.00\\
+  2026-09-18 & MOSFET trigger modules, 15~A, 5--36~V (10) & Amazon.ca & Module driver prototype & Chris & 19.20\\
+  2026-09-18 & SR560 Schottky diodes, 5~A 60~V (30) & Amazon.ca & Flyback diodes for the prototype & Chris & 15.81\\
+  2026-09-24 & PCA9685 16-channel PWM board (2) & Amazon.ca & PWM driver for the bench tests & Chris & 22.59\\
+  2026-09-24 & Micro USB cable, 5~ft (2) & Amazon.ca & Programming the Nano Every & Chris & 14.68\\
+  2026-10-25 & JF-1039B 24~V solenoid (90) & Alibaba & Actuators for the final build & Chris & 528.34\\
+  2026-11-18 & Piano keytop heads, ivory (6) & Amazon.ca & Mechanical build & Makis & 18.72\\
+  2026-11-20 & Wood glue, 118~mL & Amazon.ca & Mechanical build & Makis & 7.88\\
+  2026-11-21 & Nitrile O-rings, 8 $\times$ 4 $\times$ 2~mm (200) & Amazon.ca & Mechanical build & Makis & 14.81\\
+  \midrule
+  & & & Bench tests and prototype & & 126.90\\
+  & & & Solenoids for the final build & & 528.34\\
+  & & & Mechanical parts & & 41.41\\
+  & & & \textbf{Total spent} & & \textbf{696.65}\\
+\end{longtable}
+}
+

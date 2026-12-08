@@ -1,0 +1,51 @@
+\subsection{Feedback System}
+\label{sec:feedback}
+
+The feedback system listens to the student with a single microphone mounted on the piano and
+compares what was played with the reference piece. It has four stages: audio capture, transcription
+into notes, a filter that removes false notes, and comparison with the reference. The same note list
+can also be passed to the playback planner (Section~\ref{sec:software}), so a piece the student
+plays can be demonstrated back on the piano.
+
+Audio is captured in mono at 22{,}050~Hz, the rate that the transcription model uses, either live or
+from a WAV, FLAC or AIFF file, with takes limited to 120~s. A completely silent take is rejected,
+which on macOS means that microphone access was denied, and a nearly silent take raises a warning
+about microphone placement.
+
+Transcription uses basic-pitch 0.4.0, an open-source neural network from Spotify \cite{basicpitch,bittner2022}.
+For each 11.6~ms frame (Section~\ref{sec:timing}), it estimates for every key how likely a note is
+to be starting and sounding. A note is reported when the onset likelihood exceeds 0.5 and the
+sounding likelihood stays above 0.3 for at least 127.7~ms, the library defaults. Because every key
+is scored in every frame, chords are detected. Each note has a pitch, a start, an end and an
+estimated velocity from 1 to 127.
+
+The model's main recurring error is the ghost note: as a note decays, its sound can briefly swell,
+and the model reports the swell as a second note on the same key. The team's filter removes any note
+quieter than velocity 40, since such notes are usually harmonics of louder ones. It also removes a
+note that starts within 50~ms of the end of the previous note on the same key and is less than
+80\,\% as loud, since that is the ringing tail detected again. Real repeated notes are fresh strikes
+of similar loudness, so they stay. Every removal is logged with its reason. The thresholds were set
+on synthetic recordings and are provisional, and a tuning tool re-tunes them on recordings of known
+pieces. On the test song, the filter removed 9 ghost notes and no real ones
+(Section~\ref{sec:test-transcription}).
+
+The transcribed notes are compared with a MIDI file of the reference piece in two ways. A tempo-free
+alignment of the two pitch sequences counts correct, wrong, missed and extra notes, which suits a
+student playing at their own tempo. A time-aligned comparison with the mir\_eval library
+\cite{mireval} matches notes of the correct pitch that start within 50~ms of the reference, after an
+automatically found offset; it is the basis for flagging notes played 125~ms or more off time
+(Section~\ref{sec:timing}).
+
+After each take, the prototype shows a summary of the correct, wrong, missed and extra notes, and a
+piano-roll chart that overlays the reference and the notes that were heard
+(Figure~\ref{fig:feedback-pianoroll}). Missing, extra, misplaced and shifted bars show missed notes,
+extra notes, wrong pitches and early or late notes at a glance. Labelling each note as wrong, early
+or late in a learner interface is the next stage of development (Section~\ref{sec:recommendations}).
+
+\reportfigure[0.95\linewidth]{feedback_pianoroll.png}{Piano-roll feedback for the synthetic test song:
+the reference (wide bars) and the notes heard by the microphone (narrow bars)}{fig:feedback-pianoroll}
+
+In terms of the criteria in Section~\ref{sec:criteria}, the design supports invasiveness, since
+nothing is installed in the action; scalability, since one microphone serves all 88 keys; and cost,
+since no per-key sensor is needed. Transcribing the 19~s test song took about 1.2~s on a laptop.
+

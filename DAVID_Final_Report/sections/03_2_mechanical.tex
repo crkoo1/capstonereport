@@ -1,0 +1,278 @@
+\subsection{Mechanical Design}
+\label{sec:mechanical}
+
+The mechanical design converts an electrical pulse into a normal key stroke on an existing
+upright piano. It must play the key with enough force for at least three dynamic levels, and it
+must not change the touch of the piano when the system is off. This section describes the
+actuator selection, the actuation layout, the mounting, the rest gap and stroke, the force that
+each dynamic level needs, the actuator force check and the structural verification.
+
+\subsubsection{Actuator Selection}
+\label{sec:actuator-selection}
+
+The team chose a linear solenoid because a key press is a short, straight push. A solenoid gives
+this motion directly, with no linkages, it responds in milliseconds, and PWM can control its
+strike force. Commercial player pianos already drive keys with PWM-controlled solenoids
+\cite{us5756910}. The team selected the JF-1039B open-frame push--pull solenoid, rated for 25~N
+with a 10~mm stroke at 24~V and 0.4~A \cite{jflisting,jfreceipt}. Its stroke is longer than the
+6.1~mm of travel that the design needs, and its spring return restores the rest gap after each
+strike. Its small body lets 88 units fit in two rows under the keys, and it costs approximately
+5.87~CAD for each key \cite{jfreceipt}. Another builder used the same 24~V JF-1039B under each
+key of an acoustic piano and found it strong enough to play each key loudly without overheating
+\cite{switzer}. The 24~V supply is below the 30~V safety threshold.
+
+\subsubsection{Actuation Layout and Force Path}
+
+Each key has one JF-1039B push solenoid below it. The solenoid drives a push rod upward against
+the underside of the key, directly below the vertical sticker (Figure~\ref{fig:layout}). The key
+turns about the balance rail, the key tail lifts the sticker and the wippen, and the normal
+action throws the hammer to the string. Thus the system uses the existing action of the piano and
+does not add parts to it. Commercial player pianos use the same method, with solenoid plungers
+that push up on the key tails \cite{us7238868}.
+
+The rod is on the sticker line for three reasons. First, the force goes directly into the action,
+so the lever ratio from the rod to the hammer is the same as from the sticker to the hammer.
+Second, the key carries almost no bending moment between the rod and the sticker, so the load on
+the wood is mainly compression across the grain at the contact point. Third, the rod pushes along
+its own axis, so the solenoid plunger has no side load and does not bind.
+
+\reportfigure[0.5\linewidth]{actuation_layout.png}{Key actuation layout: concept sketch, section view of the solenoid}{fig:layout}
+
+\subsubsection{Mounting and Installation}
+\label{sec:mounting}
+
+The solenoids attach to laser-cut acrylic mounting boards (Appendix~D), and the boards attach to
+an aluminum T-slot extrusion rail that runs across the width of the keyboard
+(Figure~\ref{fig:module}). The measured free space
+under the keys of the test piano is 124~cm $\times$ 67~cm $\times$ 15~cm, which is sufficient for
+the solenoids, the rail and the wiring. The rail is attached to the piano with screws, in holes
+that are drilled into the structure of the piano under the keys. A screwed rail holds the
+solenoids in a fixed position, so the rest gap does not change when the solenoids strike. The
+holes are small and are not visible when the piano is closed. The rail can be removed, but the
+holes stay in the piano. Each push rod is
+adjusted at installation to set the rest gap described in Section~\ref{sec:rest-gap}.
+
+\reportfigure[0.5\linewidth]{module_on_rail.png}{Isometric view of solenoid module}{fig:module}
+
+The mechanical design is modular. One module is one acrylic mounting board with 30 solenoids,
+and it uses two driver boards of 16 channels each. The mounting board has 60 holes of 4.5~mm, which
+is two for each solenoid (Appendix~D). Three modules give 90 positions for the 88 keys, which agrees
+with the 90 solenoids that the team bought. The team will build and verify one installed key first,
+then one 30-key pilot module, and then repeat the verified module across the keyboard. This order
+lets the team verify the touch, the stroke and the dynamics on one key before it makes all the
+modules.
+
+\subsubsection{Rest Gap and Stroke}
+\label{sec:rest-gap}
+
+When the system is off, the push rod must not touch the key. If the rod touched the key at rest,
+it would add weight to the key or change the key dip, and the student would feel a different
+piano. The design sets a rest gap of 1.1~mm between the tip of the rod and the underside of the
+key. With this gap, the system adds 0~g of resistance to the key and does not change the key dip,
+which satisfies the playability constraints (added force less than 0.245~N, equal to 25~g, and
+key-dip change of 0.5~mm or less). Professor John McPhee, whose group published a mechanistic model
+of an upright piano action \cite{masoudi2014}, advised the team on the difference between a push
+rod that touches the key and one that leaves a small gap, which supports this choice.
+
+The rod must then push the key far enough to reach let-off. The hammer travels 45~mm to the string
+\cite{erwin}, and let-off occurs approximately 3~mm before the string \cite{calcsheet}, so the
+hammer moves 42~mm before the jack releases. The rod is at 0.6 of the key-front arm ($c = 0.6$)
+\cite{calcsheet} and the action ratio is 5 \cite{askenfelt}, so the ratio of hammer travel to rod
+travel is $5 / 0.6 = 8.33$. The rod travel to let-off is:
+\begin{equation}
+  s = \frac{(45 - 3)\ \text{mm}}{8.33} = 5.04\ \text{mm}
+  \label{eq:push}
+\end{equation}
+
+The total plunger travel is the rest gap plus the push, $1.1\ \text{mm} + 5.04\ \text{mm} \approx
+6.1\ \text{mm}$. This is less than the 10~mm stroke of the JF-1039B, so the plunger does not reach
+its end stop before let-off. A small gap also keeps the push in the part of the stroke where the
+solenoid force is highest. An earlier layout used an 8.1~mm gap. With that gap, only 1.9~mm of
+stroke was left for the push, and the rod hit the key as an impact. This wastes most of the energy
+of the plunger, so the team reduced the gap to 1.1~mm.
+
+\subsubsection{Force Required for Each Dynamic Level}
+\label{sec:force-levels}
+
+The loudness of a piano note depends on the speed of the hammer when it hits the string. The team
+modelled one key near C4 to find the push force that the rod must supply for each dynamic level
+\cite{calcsheet}. Table~\ref{tab:action-model} gives the model values. Most published values are
+for grand pianos, so the upright action of the test piano can differ, mainly in the action ratio,
+the arm ratio and the let-off distance. Values marked (e) are estimates and will be measured on the
+test piano during the pilot build. Appendix~A gives the full calculation.
+
+\begin{table}[H]
+  \centering
+  \caption{Action model values for one key near C4}
+  \label{tab:action-model}
+  \small
+  \begin{tabularx}{\linewidth}{LcL}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} & \textbf{Note}\\
+    \midrule
+    Key dip & 10~mm \cite{dusenbury} & Rod travel 6~mm at $c = 0.6$\\
+    Rod arm / key-front arm, $c$ & 0.6 (e) & Rod on the sticker line\\
+    Action ratio & 5 \cite{askenfelt} & Sticker travel to hammer travel\\
+    Hammer blow / let-off distance & 45~mm \cite{erwin} / 3~mm (e) & Push to let-off $s = 5.04$~mm\\
+    Hammer mass & 9~g \cite{conklin} & \\
+    Key mass at front & 30~g (e) & \\
+    Sticker and wippen mass & 20~g (e) & \\
+    Rod and plunger mass & 30~g (e) & \\
+    Front down-weight & 50~g equivalent \cite{us5585582} & Static load\\
+    Equivalent mass at the rod, $m_{eq}$ & 758~g & 82\,\% from the hammer\\
+    Static load at the rod, $F_0$ & 1.11~N & Down-weight and rod weight\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The work that the rod does over the push distance gives kinetic energy to the action and lifts the
+static load. Thus the hammer speed depends on the average force and the push distance, and not on
+the peak force:
+\begin{equation}
+  \bar{F} s = \frac{1}{2}\, m_{eq} \left(\frac{v_h}{8.33}\right)^{2} + F_0\, s
+  \label{eq:work}
+\end{equation}
+where $\bar{F}$ is the average rod force over the push distance $s$, $m_{eq}$ is the equivalent
+mass at the rod, $v_h$ is the hammer speed and $F_0$ is the static load at the rod.
+Table~\ref{tab:force-levels} gives the result for each dynamic level. The hammer speeds come from
+measured piano data: approximately 1~m/s for \textit{p} and 4~m/s to 5~m/s for \textit{f} to
+\textit{ff} \cite{askenfelt,goebl}, within a full range of 0.32~m/s to 6.4~m/s \cite{rhodes}. The
+speeds for \textit{pp}, \textit{mp} and \textit{mf} are interpolated between these values,
+because no standard maps dynamic marks to hammer speed. The required force also includes a safety
+factor of 1.3, which covers friction in the action, differences between keys and the loss of
+solenoid force when the coil is hot \cite{calcsheet}.
+
+\begin{table}[H]
+  \centering
+  \caption{Required rod force for each dynamic level}
+  \label{tab:force-levels}
+  \small
+  \begin{tabularx}{\linewidth}{lCCCCC}
+    \toprule
+    \textbf{Level} & \textbf{Hammer speed (m/s)} & \textbf{Rod speed (m/s)} & \textbf{Work to let-off (mJ)} & \textbf{Average force (N)} & \textbf{With SF = 1.3 (N)}\\
+    \midrule
+    \textit{pp} & 0.5 & 0.06 & 7.0   & 1.38  & 1.8\\
+    \textit{p}  & 1   & 0.12 & 11.1  & 2.19  & 2.8\\
+    \textit{mp} & 2   & 0.24 & 27.4  & 5.44  & 7.1\\
+    \textit{mf} & 3   & 0.36 & 54.7  & 10.86 & 14.1\\
+    \textit{f}  & 4   & 0.48 & 92.9  & 18.44 & 24.0\\
+    \textit{ff} & 5   & 0.60 & 142.0 & 28.18 & 36.6\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Actuator Force Check}
+\label{sec:force-check}
+
+The final design uses the 24~V, 0.4~A version of the JF-1039B (60~$\Omega$, 9.6~W for each coil
+while it is on), and the power and thermal budgets in Sections~\ref{sec:electrical}
+and~\ref{sec:heat-noise} use this value. The force prediction below is based on the 25~N rating of
+this 0.4~A coil and on the force model in Appendix~A. The sample solenoid used in the bench tests had
+a different winding: a measured coil resistance of 25.4~$\Omega$, which gives 0.95~A at 24~V
+\cite{benchtest}. It is a stronger coil, so the bench force estimate in Appendix~B (Section~B.1)
+cannot be used directly for the 0.4~A coil. The rated force of an open-frame solenoid
+occurs near the closed position, and the force is lower when the plunger is far from the closed
+position. Thus the average force over the push is less than the rated 25~N. The team has not yet
+measured force against stroke for the 0.4~A coil, because the coils arrive in early January. It
+will do so in MTE~482 (Section~\ref{sec:recommendations}).
+
+Table~\ref{tab:force-levels} shows that \textit{pp} to \textit{mf} need an average force of
+14.1~N or less with the safety factor, and \textit{f} and \textit{ff} need 24.0~N and 36.6~N. The
+force model predicts that the JF-1039B can supply the \textit{pp}, \textit{p}, \textit{mp} and
+\textit{mf} levels, which is four levels and more than the three that the objective requires. The
+\textit{f} and \textit{ff} levels need more average force than this solenoid can supply over the
+push, so the design does not aim for them. This is acceptable for practice demonstration, because
+the objective asks for three repeatable levels and not for the full range of a concert performance.
+
+On November 16, the team tested one solenoid at 24~V in a fixture that fixes the gap. A
+force-sensing resistor (FSR 402) recorded contact at 5~kHz while the pulse length changed. Pulses
+of 8.0~ms to 9.5~ms did not reach the sensor (0 of 20 trials), and pulses of 11.5~ms reached it in
+all retained trials (4 of 4). The force stopped increasing after about 14~ms \cite{benchtest}, so the design changes in MTE~482
+to a fixed pulse of at least 16~ms, and the PWM duty cycle will set the strength of each dynamic
+level. This test proves that the drive path works,
+but it does not yet measure hammer speed or sound level on the installed key.
+Section~\ref{sec:tests} gives the test results and the next tests.
+
+\subsubsection{Structural Verification}
+
+The solenoid must not damage the key, and the key must still survive normal and hard playing. The
+team did a static finite element analysis (FEA) of one key in SOLIDWORKS Simulation. The key rests
+on the balance rail through a contact, because the rail can only push on the key. The sticker
+location is restrained vertically, which models a blocked action. This is the worst case: all of
+the load goes through the key, and none of it goes into moving the action.
+
+The wood properties are conservative lower-bound values for key woods (spruce, basswood and sugar
+pine): elastic modulus 8.2~GPa, modulus of rupture 57~MPa and compressive strength across the grain
+approximately 2.6~MPa \cite{woodhandbook}. The hard key-press load of 100~N is a conservative
+estimate for a player who presses very hard or leans on a key \cite{calcsheet}.
+Table~\ref{tab:fea} gives the two load cases and the results, and Figure~\ref{fig:fea} shows the
+stress plots.
+
+\begin{table}[H]
+  \centering
+  \caption{FEA load cases and results for one key}
+  \label{tab:fea}
+  \small
+  \begin{tabularx}{\linewidth}{lLcLc}
+    \toprule
+    \textbf{Load case} & \textbf{Load} & \textbf{Max.\ stress} & \textbf{Allowable} & \textbf{Margin}\\
+    \midrule
+    Solenoid strike & 50~N up, below the sticker (25~N $\times$ 2) & 0.41~MPa & 2.6~MPa (compression across the grain) & 6.3\\
+    Hard key press & 200~N down, at the key top (100~N $\times$ 2) & 55.0~MPa & 57~MPa (modulus of rupture) & 1.04\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+In the solenoid case, the push is in line with the sticker, so the load is compression across the
+grain at the contact patch. The maximum stress is 0.41~MPa, which is much less than the allowable
+stress. In the key-press case, the key bends at the balance rail, and the maximum stress is
+55.0~MPa, just below the modulus of rupture. This case already includes a load factor of 2 on a
+very hard key press of 100~N, so the key has a total safety factor of approximately 2.1 for that
+press. Because the solenoid does not add bending to the key, the retrofit does not decrease this
+margin.
+
+\reportfigure[0.95\linewidth]{fea_results.png}{FEA stress results for (a) the solenoid strike and
+(b) the hard key press}{fig:fea}
+
+The deflection of the aluminum rail under the reaction force of the solenoids is not yet verified.
+A rail deflection of more than approximately 0.1~mm would take travel from the 1.1~mm rest gap and
+the push. A hand calculation gives a first estimate. The rail is a 2040 aluminum T-slot extrusion
+(6063-T5, $E = 69$~GPa). The team assumes a conservative second moment of area for the weaker
+bending axis, $I = 2.0 \times 10^{4}$~mm$^4$ (a typical value for a 2040 profile; the team will
+replace it with the manufacturer's value). The rail is simply supported between two screw points. The
+design does not fix the span yet, so the team assumes 400~mm. The worst case is 8 adjacent coils at
+25~N each, which is 200~N spread evenly over the span, so $w = 200/400 = 0.5$~N/mm:
+\begin{equation}
+  \delta = \frac{5\, w L^{4}}{384\, E I}
+  = \frac{5 \times 0.5 \times 400^{4}}{384 \times 69\,000 \times 20\,000}
+  \approx 0.12~\text{mm}
+  \label{eq:rail}
+\end{equation}
+This is slightly more than the 0.1~mm limit, so the 400~mm span with the weaker axis does not pass.
+For a fixed total load, the deflection grows with $L^3$. A third screw point that cuts the span to
+300~mm gives $0.12 \times (300/400)^3 \approx 0.05$~mm, which passes. Orienting the stronger axis
+against the load would also help. The team will measure the loaded deflection at the actual rail
+supports on the installed rail during the pilot build.
+
+\subsubsection{Summary}
+
+Table~\ref{tab:mech-summary} compares the mechanical design with the specifications.
+
+\begin{table}[H]
+  \centering
+  \caption{Mechanical design against the specifications}
+  \label{tab:mech-summary}
+  \small
+  \begin{tabularx}{\linewidth}{LLLL}
+    \toprule
+    \textbf{Specification} & \textbf{Target} & \textbf{Design result} & \textbf{Status}\\
+    \midrule
+    Added key resistance when off & $<$ 0.245~N (25~g) & 0~g (1.1~mm rest gap) & Met by design; measure on installed key\\
+    Key-dip change when off & $\le$ 0.5~mm & 0~mm (rod does not touch key) & Met by design; measure on installed key\\
+    Dynamic levels & $\ge$ 3 repeatable levels & 4 levels (\textit{pp} to \textit{mf}) predicted & Predicted; acoustic tests in MTE 482\\
+    No damage to the key & Stress below allowable & Margin 6.3 (solenoid), 1.04 at 2 $\times$ load (key press) & Met (FEA)\\
+    Stroke to let-off & Within 10~mm stroke & 6.1~mm total travel & Met\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+

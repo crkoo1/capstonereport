@@ -1,0 +1,502 @@
+\subsection{Electrical Design}
+\label{sec:electrical}
+
+The electrical system takes a note from the computer and turns it into a timed push on one key.
+It has three parts:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item the signal path from the computer to each coil;
+  \item the driver board that switches the coils;
+  \item the 24~V power supply.
+\end{itemize}
+Figure~\ref{fig:electrical-system} gives an overview of the entire electrical system that will be
+used for this capstone.
+
+% ---------- Overall electrical system (drawn in TikZ) ----------
+\providecommand{\nOE}{$\overline{\mathrm{OE}}$}
+\definecolor{cac}{RGB}{204,102,0} % mains
+\definecolor{cpos}{RGB}{190,20,20} % +24 V
+\definecolor{cneg}{RGB}{30,30,30} % 24 V return / GND
+\definecolor{clog}{RGB}{20,70,170} % 5 V logic and data
+\begin{figure}[H]
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \sffamily
+\begin{tikzpicture}[font=\small,
+background rectangle/.style={fill=white}, show background rectangle,
+blk/.style={draw,thick,rounded corners=2pt,align=center,minimum height=12mm,minimum width=30mm,inner
+sep=3pt,fill=white},
+ext/.style={blk,dashed,fill=gray!8},
+part/.style={draw,rounded corners=1pt,align=center,inner sep=2pt,fill=white,font=\footnotesize,minimum
+height=8mm},
+ac/.style={very thick,cac},
+wpos/.style={very thick,cpos},
+wneg/.style={very thick,cneg},
+lg/.style={thick,clog},
+lbl/.style={font=\scriptsize,align=center,inner sep=1.5pt},
+>={Latex[length=2mm]}]
+% =============================================================== LEFT COLUMN: mains and control
+\node[ext] (wall) at (0,0) {Wall outlet\\120\,VAC};
+\node[blk] (bar) at (0,-2.5) {Power bar\\switch + breaker};
+\node[blk] (hostps) at (0,-5.2) {USB-C supply\\(host only)};
+\node[blk,minimum width=36mm,minimum height=20mm] (host) at (0,-8.3)
+{\textbf{Host computer}\\laptop (bench) /\\Raspberry Pi (final)\\[2pt]\scriptsize Python: MIDI $\to$ strike plan\\[1pt]\scriptsize cap: 2 coils (sized for 8)};
+\node[blk,minimum width=36mm,minimum height=20mm] (nano) at (0,-12.0)
+{\textbf{Arduino Nano Every}\\[2pt]\scriptsize ON $\to$ pulse 10--80\,ms\\[-1pt]\scriptsize watchdog: no PING for\\[1pt]\scriptsize 500\,ms $\to$ all off};
+\draw[ac,->] (wall) -- (bar);
+\draw[ac,->] (bar) -- node[lbl,right]{separate outlet} (hostps);
+\draw[lg,->] (hostps) -- node[lbl,right]{USB-C} (host);
+\draw[lg,->] (host) -- node[lbl,right,align=left]{USB: serial 115\,200\\+ 5\,V power} (nano);
+% =============================================================== 24 V SUPPLY
+\node[blk,minimum width=36mm,minimum height=15mm] (psu) at (7.0,-2.5)
+{Mean Well LRS-350-24\\24\,V, 14.6\,A, 350\,W};
+\draw[ac,->] (bar) -- node[lbl,above]{L, N, PE} (psu);
+\node[part,minimum width=40mm,minimum height=10mm] (dist) at (13.0,-2.5)
+{Fused distribution block\\(one fuse for each board)};
+% =============================================================== DRIVER BOARD, drawn as a stack of 6
+\draw[thick,fill=gray!6] (5.3,-3.9) rectangle (18.7,-14.7);
+\draw[thick,fill=gray!12] (4.95,-4.25) rectangle (18.35,-15.05);
+\draw[very thick,fill=white] (4.6,-4.6) rectangle (18.0,-15.4);
+\node[anchor=north east,font=\small\bfseries] at (17.9,-4.65) {Driver board PCB3 (rev C2) $\times$\,6};
+\node[anchor=north east,font=\scriptsize,align=right] at (17.9,-5.1)
+{16 channels per board, 96 outputs for 88 keys\\board $k$: I$^2$C address 0x40\,+\,$k$ (0x40--0x45)};
+% 24 V input chain
+\node[part,minimum width=14mm] (j1) at (7.0,-6.6) {J1\\24\,V in};
+\node[part,minimum width=16mm] (f1) at (9.3,-6.6) {F1\\10\,A fuse};
+\node[part,minimum width=30mm] (prot) at (12.6,-6.6) {D17 TVS 1.5SMC33A\\C1 1000\,$\mu$F bulk};
+% logic
+\node[part,minimum width=17mm] (j2) at (6.0,-12.0) {J2\\JST-XH 5p};
+\node[part,minimum width=30mm,minimum height=20mm] (u1) at (10.1,-12.0)
+{\textbf{U1 PCA9685}\\16-ch, 12-bit PWM\\$\approx$\,1\,kHz\\[1pt]address: JP1--JP3\\\nOE{} 10\,k pull-up};
+% channels and outputs
+\node[part,minimum width=33mm,minimum height=25mm] (ch) at (15.6,-9.4)
+{\textbf{16 $\times$ channel}\\(see inset)\\[2pt]220\,$\Omega$ gate + 10\,k pull-down\\IRL540NS low-side
+switch\\B360 + SMBJ5359B\\24\,V zener clamp};
+\node[part,minimum width=18mm] (jsol) at (15.6,-13.4) {J3--J18\\JST-XH 2p};
+% +24 V path on the board
+\draw[wpos] (j1.east) -- (f1.west);
+\draw[wpos] (f1.east) -- (prot.west);
+\draw[wpos] (prot.east) -| node[lbl,right,pos=0.7]{+24\,V\\pour} (ch.north);
+% GND plane
+\fill[cneg!15] (4.8,-14.65) rectangle (17.8,-15.2);
+\node[font=\scriptsize] at (10.1,-14.92) {GND plane: 24\,V return, FET sources and logic GND join here};
+\draw[wneg] (j1.south) -- node[lbl,right,pos=0.5]{pin 2} (7.0,-7.6) -- (4.95,-7.6) -- (4.95,-14.65);
+\draw[wneg] (j2.south) -- node[lbl,right,pos=0.4]{pin 5} (6.0,-14.65);
+\coordinate (srcTop) at ($(ch.south east)+(-0.25,0)$);
+\draw[wneg] (srcTop) -- node[lbl,left,pos=0.92]{sources} (srcTop |- 0,-14.65);
+% logic on the board
+\draw[lg,->] (j2.east) -- node[lbl,above]{SDA, SCL} node[lbl,below]{\nOE, +5\,V} (u1.west);
+\draw[lg,->] (u1.east) -| node[lbl,above,pos=0.3]{PWM0--15} ($(ch.south)+(-0.9,0)$);
+% outputs
+\draw[wpos] ($(ch.south)+(0.0,0)$) -- node[lbl,left]{+24\,V} ($(jsol.north)+(0.0,0)$);
+\draw[wneg] ($(ch.south)+(0.7,0)$) -- node[lbl,right,pos=0.4]{drain} ($(jsol.north)+(0.7,0)$);
+% supply -> board (straight down into J1)
+\draw[wpos] ($(psu.east)+(0,0.25)$) -- ($(dist.west)+(0,0.25)$);
+\draw[wneg] ($(psu.east)+(0,-0.25)$) -- ($(dist.west)+(0,-0.25)$);
+\node[lbl] at (9.9,-2.05) {14 AWG trunk};
+\draw[wpos] ($(dist.south)+(-0.25,0)$) -- (12.75,-3.45) -- (6.75,-3.45) -- ($(j1.north)+(-0.25,0)$);
+\draw[wneg] ($(dist.south)+(0.25,0)$) -- (13.25,-3.65) -- (7.25,-3.65) -- ($(j1.north)+(0.25,0)$);
+\node[lbl,anchor=west] at (13.5,-3.55) {one red/black pair per board};
+\node[lbl,anchor=east] at (6.65,-5.2) {+V};
+\node[lbl,anchor=west] at (7.35,-5.2) {$-$V};
+% Nano -> board (5-wire harness, daisy-chained to all six boards)
+\draw[lg,->] (nano.east) -- (j2.west);
+\node[lbl,text=clog,align=center,anchor=north] at (3.3,-12.15)
+{5-wire harness\\to J2 of every\\board: +5\,V,\\SDA, SCL,\\\nOE, GND};
+% solenoids
+\node[blk,minimum width=36mm,minimum height=16mm] (sol) at (15.6,-17.4)
+{\textbf{16 $\times$ JF-1039B solenoid}\\per board, on the key frame\\24\,V, 60\,$\Omega$ $\to$ 0.4\,A,
+9.6\,W\\10\,mm stroke};
+\draw[wpos] ($(jsol.south)+(-0.3,0)$) -- ($(sol.north)+(-0.3,0)$);
+\draw[wneg] ($(jsol.south)+(0.3,0)$) -- ($(sol.north)+(0.3,0)$);
+\node[lbl,anchor=west] at (16.0,-15.95) {2-wire lead per coil};
+% =============================================================== ONE-CHANNEL INSET (circuitikz)
+\draw[gray,rounded corners=3pt] (-1.9,-17.4) rectangle (11.9,-26.0);
+\begin{scope}[shift={(0.3,-23.3)},scale=0.85,transform shape]
+\node[anchor=west,font=\small\bfseries] at (-2.2,6.6) {One channel (n = 0--15, same on every board)};
+% gate drive
+\draw (0,0) node[left,align=right,font=\footnotesize]{PCA9685\\LEDn (5\,V)}
+to[R,l=$220\,\Omega$,o-*] (2.6,0) coordinate (g);
+\draw (g) to[R,l_=$10\,\mathrm{k}\Omega$] (2.6,-2.0) node[ground]{};
+\draw (g) -- (3.4,0) node[nigfete,anchor=G] (q) {};
+\node[right,font=\footnotesize] at (q.east) {IRL540NS};
+\draw (q.S) -- ++(0,-0.6) node[ground]{};
+% drain node, clamp and connector
+\draw (q.D) -- ++(0,0.5) coordinate (d);
+\draw (d) -- (6.6,0 |- d) coordinate (dj);
+\draw (d) to[sDo,l=B360,*-] ++(0,2.0) coordinate (k) to[zDo,l=SMBJ5359B\,(24\,V),-*] ++(0,2.0) coordinate (p);
+\draw (p) -- (6.6,0 |- p) coordinate (pj);
+\draw (p) -- ++(-1.2,0) node[left,font=\footnotesize]{+24\,V};
+% board edge
+\draw[dashed,gray] (7.2,-1.6) -- (7.2,5.0) node[above,font=\scriptsize,text=gray]{board edge, J3--J18};
+\draw (pj) to[short,-o] (7.2,0 |- pj) node[above right,font=\scriptsize]{1};
+\draw (dj) to[short,-o] (7.2,0 |- dj) node[below right,font=\scriptsize]{2};
+% coil
+\draw (7.2,0 |- pj) -- (8.8,0 |- pj) to[L,l=JF-1039B coil] (8.8,0 |- dj) -- (7.2,0 |- dj);
+\node[font=\scriptsize,align=left,anchor=north west] at (9.5,6.1)
+{Gate: $5 \times \frac{10\,\mathrm{k}}{10.22\,\mathrm{k}} = 4.89$\,V\\[3pt]
+On: $I = 24/60 = 0.4$\,A\\[3pt]
+At turn-off the clamp holds\\
+$V_{DS} \approx 24 + 24 + 0.5 = 48.5$\,V\\
+(IRL540NS rated 100\,V)};
+\end{scope}
+% =============================================================== POWER BUDGET
+\node[anchor=north west,font=\footnotesize,align=left] at (12.4,-19.2) {%
+\begin{tabular}{@{}lrr@{}}
+\multicolumn{3}{@{}l}{\textbf{24\,V budget}}\\[1pt]
+\hline
+& 1 coil & 8 coils (worst case)\\
+\hline
+Current $I = V/R$ & 0.4\,A & 3.2\,A\\
+Power $P = V^2/R$ & 9.6\,W & 76.8\,W\\
+Needed PSU ($\times$1.2) & -- & 92.2\,W\\
+LRS-350-24 rating & -- & 350\,W\\
+\hline
+\end{tabular}};
+% =============================================================== LEGEND
+\node[anchor=north west,font=\footnotesize\bfseries] (leg) at (12.4,-21.9) {Legend};
+\foreach \sty/\txt [count=\i] in {ac/Mains 120\,VAC, wpos/+24\,V, wneg/24\,V return / GND, lg/5\,V logic and data} {
+\draw[\sty] ($(leg.south west)+(0.1,-0.4*\i)$) -- ++(0.9,0);
+\node[anchor=west,font=\footnotesize] at ($(leg.south west)+(1.1,-0.4*\i)$) {\txt};
+}
+\end{tikzpicture}
+}
+  \caption{Overall electrical system: mains and control, 24~V supply, the six driver boards
+  (PCB3) and the solenoids, with one output channel and the 24~V power budget}
+  \label{fig:electrical-system}
+\end{figure}
+
+\subsubsection{Signal Path}
+\label{sec:signal-path}
+
+One note gets from the computer to a key as follows:
+\begin{enumerate}[itemsep=2pt,topsep=2pt]
+  \item \textbf{MIDI file:} the reference passage is stored as a standard MIDI file.
+  \item \textbf{Python evaluation (host):} the Python back end runs on the host computer (a laptop
+        on the bench, a Raspberry Pi in the final build). It reads the MIDI file and plans each
+        strike, so that the hammer lands on the beat. Softer notes leave earlier, 13~ms to 262~ms
+        ahead. It also runs a safety pass. The software cap is two coils at once (configurable). The
+        24~V supply and the driver boards are sized for eight. Then it sends one text command for
+        each action (ON, OFF, PING) over USB serial at 115{,}200 baud.
+  \item \textbf{Arduino Nano Every:} the Nano turns each ON command into a full-power pulse of
+        10~ms to 80~ms, set by the note velocity (the current mapping; see below), and then
+        releases the key. It also runs a
+        watchdog: if no PING arrives for 500~ms, it switches every output off.
+  \item \textbf{I\textsuperscript{2}C bus:} the Nano talks to the driver boards over
+        I\textsuperscript{2}C (SDA, SCL). Each board has its own address, set by solder jumpers
+        (0x40 to 0x45).
+  \item \textbf{PCA9685:} each board has one PCA9685, a 16-channel PWM chip. It gives every key
+        its own 12-bit PWM output at about 1~kHz, so the power of each key can be set separately.
+  \item \textbf{MOSFET:} each PCA9685 output drives the gate of an IRL540NS logic-level MOSFET
+        through a 220~$\Omega$ resistor. The MOSFET switches the low side of the coil.
+  \item \textbf{24~V solenoid:} the coil pulls in, and the push rod lifts the back of the key
+        (Section~\ref{sec:mechanical}).
+\end{enumerate}
+
+\subsubsection{Driver Board (PCB3, rev C2)}
+\label{sec:driver-board}
+
+The team designed its own driver board instead of wiring modules together. The main reason was to
+reduce the wiring. With off-the-shelf parts, each key needs its own MOSFET module, and each module
+needs three pairs of wires: a signal pair from the PCA9685 board, a 24~V pair from a terminal strip
+and the solenoid leads. A flyback diode must also be screwed across each coil. On PCB3, the signal
+and power paths are copper on the board, so each solenoid plugs into its own 2-pin connector. For
+one 16-key group, this reduces the wire count from 103 to 39, which is 62\,\% fewer. The number of
+wire ends to crimp, screw or solder drops from 206 to 46, or 78\,\% fewer. Fewer hand-made
+connections mean less assembly time and fewer places for a wire to come loose.
+
+Each board drives 16 keys, so six boards give 96 outputs for the 88 keys. The board is
+140.6~mm $\times$ 84~mm, with 4 layers (Figure~\ref{fig:pcb3}). It also made the electrical parts
+about 20\,\% less expensive than the module build (Appendix~B, Section~B.11).
+
+\reportfigure[0.7\linewidth]{pcb3_photo.png}{Driver board PCB3 (rev C2)}{fig:pcb3}
+
+Each of the 16 channels is the same (inset of Figure~\ref{fig:electrical-system}):
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Gate drive:} the PCA9685 runs at 5~V, so the gate sees
+        $5 \times 10\,\mathrm{k}\Omega / 10.22\,\mathrm{k}\Omega = 4.89$~V. That is enough to turn
+        a logic-level MOSFET fully on. A 10~k$\Omega$ pull-down keeps the gate off if the signal is
+        lost.
+  \item \textbf{Coil clamp:} a coil resists any sudden drop in its current, so turning it off makes
+        a voltage spike. A plain diode across the coil would stop the spike, but it lets the
+        current decay slowly, and that slows down fast repeated notes. So each channel uses a
+        Schottky diode (B360) in series with a 24~V Zener diode (SMBJ5359B). The Zener diode makes
+        the current fall 2.7 times faster to 30\,\% of its value, and 5.7 times faster to zero
+        (Appendix~B, Section~B.6), than a diode alone. The trade-off is a higher peak
+        on the MOSFET: $24~\text{V} + 24~\text{V} + 0.5~\text{V} = 48.5$~V. The IRL540NS is rated
+        for 100~V \cite{irl540ns}, so the margin is about 2 times.
+  \item \textbf{MOSFET losses:} when it is on, the MOSFET drops very little voltage. At 0.4~A,
+        $P = I^2 R = 0.4^2 \times 0.053~\Omega \approx 8.5$~mW, so no heatsink is needed.
+\end{itemize}
+
+The board also has these safety parts:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Outputs off at start-up:} the output-enable pin of the PCA9685 has a 10~k$\Omega$
+        pull-up. All outputs stay off until the Nano turns them on. If the Nano loses power, the
+        PCA9685 loses power too, and the gate pull-downs switch every MOSFET off.
+  \item \textbf{24~V input protection:} the 24~V input goes through a replaceable 10~A blade fuse.
+        After the fuse, a 1500~W TVS diode (1.5SMC33A) clamps surges and blows the fuse if the
+        supply is connected backwards. A 1000~$\mu$F capacitor smooths the bus when several coils
+        switch at the same time.
+\end{itemize}
+Figure~\ref{fig:B12} in Appendix~B (Section~B.8) gives the full schematic of the board.
+
+\subsubsection{Solenoid}
+\label{sec:solenoid}
+
+The design uses the JF-1039B push--pull solenoid, rated for 24~V and 0.4~A with a 10~mm stroke.
+The supplier lists the coil at 60~$\Omega$, so:
+\begin{equation}
+  I = \frac{V}{R} = \frac{24~\text{V}}{60~\Omega} = 0.4~\text{A}, \qquad
+  P = \frac{V^2}{R} = \frac{(24~\text{V})^2}{60~\Omega} = 9.6~\text{W for each coil}
+  \label{eq:coil-power}
+\end{equation}
+At 9.6~W for each coil, the piano stays under the 45~$^\circ$C limit even when several keys are
+held, with the firmware on-time limit (Section~\ref{sec:heat-noise}).
+
+\textbf{Bench test.} A solenoid has no speed feedback. So before building the full system, the team
+tested one solenoid on a bench to find how long to power it for each strike. The firmware, test
+scripts, fixture CAD files and raw data are in the team's repository \cite{benchtest}.
+
+\reportfigure[0.6\linewidth]{fixture_cad.png}{CAD model of the solenoid test fixture}{fig:fixture}
+
+The test worked as follows:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item A 3D-printed fixture holds the solenoid on a sliding sled (Figure~\ref{fig:fixture}).
+        Notches on the rail set the gap between the plunger and the stop, so each gap can be
+        repeated without measuring it again. The team used a 10~mm gap, the full stroke.
+  \item An FSR~402 force sensor sits on the stop. It feeds a voltage divider (10~k$\Omega$
+        reference resistor) into the Arduino Nano Every, which samples it at 5~kHz.
+  \item The Nano fires the solenoid through the same chain as the final design: PCA9685, MOSFET
+        and 24~V supply. For every strike it logs the time from the command to contact and the
+        peak force.
+  \item The pulse length was swept from 2~ms to 20~ms, then from 8~ms to 15~ms in a finer sweep,
+        and with a set of long pulses from 20~ms to 150~ms.
+\end{itemize}
+
+The test unit was a sample JF-1039B with the same frame, plunger and stroke as the solenoids in
+the final build, but a different winding: it measured 25.4~$\Omega$ and drew about 0.95~A at 24~V,
+whereas the final coil is 60~$\Omega$ and 0.4~A. The team uses the sample only for the test method
+and the timing results. Its force and pulse lengths cannot be used directly for the 0.4~A coil,
+which is weaker. The team will repeat the test on the 0.4~A coils in MTE~482.
+
+% ---------- Bench test wiring (drawn in TikZ) ----------
+% Color Palette
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{panelbg}{HTML}{F8FAFC}
+\definecolor{panelborder}{HTML}{CBD5E1}
+% Wire Colors
+\definecolor{wire5v}{HTML}{DC2626}
+\definecolor{wire24v}{HTML}{D97706}
+\definecolor{wiresig}{HTML}{2563EB}
+\definecolor{wireadc}{HTML}{059669}
+\definecolor{wiregnd}{HTML}{1E293B}
+% Red: 5V Logic
+% Orange: 24V High Power
+% Blue: Digital / I2C / PWM
+% Emerald: Analog Sensor A0
+% Dark Slate: Ground
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+x=1.0cm, y=0.96cm,
+>=Latex,
+module/.style={draw=ink, line width=1.0pt, rounded corners=3.5pt, fill=panelbg},
+modtitle/.style={font=\sffamily\bfseries\small, text=ink, align=center},
+modsub/.style={font=\sffamily\scriptsize, text=muted, align=center},
+pinlbl/.style={font=\ttfamily\scriptsize, text=ink},
+w5v/.style={draw=wire5v, line width=1.25pt},
+w24v/.style={draw=wire24v, line width=1.7pt},
+wsig/.style={draw=wiresig, line width=1.2pt},
+wadc/.style={draw=wireadc, line width=1.25pt},
+wgnd/.style={draw=wiregnd, line width=1.25pt},
+wgndheavy/.style={draw=wiregnd, line width=1.7pt}
+]
+% --- 1. HOST COMPUTER ---
+\draw[module] (0.0, 1.35) rectangle (2.3, 3.45);
+\node[modtitle] at (1.15, 2.68) {Host\\Computer};
+\node[modsub] at (1.15, 1.82) {Mac / Linux};
+% USB cable
+\draw[wsig, <->] (2.3, 2.4) -- (3.7, 2.4);
+\node[modsub, above] at (3.0, 2.46) {\texttt{USB}};
+\node[modsub, below] at (3.0, 2.34) {115200};
+% --- 2. ARDUINO NANO EVERY ---
+\draw[module] (3.7, -0.3) rectangle (7.1, 4.35);
+\node[modtitle] at (5.4, 3.96) {Arduino Nano Every};
+\node[modsub] at (5.4, 3.56) {(ATmega4809)};
+\node[pinlbl, right] at (3.78, 2.4) {USB};
+% Right-side pins on Arduino
+\node[pinlbl, left] at (7.02, 3.1) {5V};
+\node[pinlbl, left] at (7.02, 2.4) {GND};
+\node[pinlbl, left] at (7.02, 1.7) {A4/SDA};
+\node[pinlbl, left] at (7.02, 1.0) {A5/SCL};
+% Bottom pins on Arduino (generous spacing for FSR voltage divider)
+\node[pinlbl, above] at (4.25, -0.26) {5V};
+\node[pinlbl, above] at (5.40, -0.26) {A0};
+\node[pinlbl, above] at (6.55, -0.26) {GND};
+% --- 3. PCA9685 PWM DRIVER ---
+\draw[module] (8.8, 0.3) rectangle (12.3, 4.35);
+\node[modtitle] at (10.55, 3.96) {PCA9685 Board};
+\node[modsub] at (10.55, 3.56) {(I2C Address \texttt{0x40})};
+% Left pins on PCA9685
+\node[pinlbl, right] at (8.88, 3.1) {VCC};
+\node[pinlbl, right] at (8.88, 2.4) {GND};
+\node[pinlbl, right] at (8.88, 1.7) {SDA};
+\node[pinlbl, right] at (8.88, 1.0) {SCL};
+\node[modsub] at (10.55, 0.56) {\texttt{OE}, \texttt{V+}: leave unconnected};
+% Right pins on PCA9685
+\node[pinlbl, left] at (12.22, 2.50) {PWM};
+\node[pinlbl, left] at (12.22, 1.85) {GND};
+% Wires: Arduino -> PCA9685
+\draw[w5v] (7.1, 3.1) -- (8.8, 3.1);
+\draw[wgnd] (7.1, 2.4) -- (8.8, 2.4);
+\draw[wsig] (7.1, 1.7) -- (8.8, 1.7);
+\draw[wsig] (7.1, 1.0) -- (8.8, 1.0);
+\node[modsub, above] at (7.95, 3.14) {5\,V};
+\node[modsub, below] at (7.95, 0.94) {I2C 100\,kHz};
+% --- 4. 24V DC POWER SUPPLY ---
+\draw[module] (8.8, -2.5) rectangle (12.3, -0.45);
+\node[modtitle] at (10.55, -0.88) {24\,V DC Supply};
+\node[modsub] at (10.55, -1.28) {($\ge 2\,\text{A}$ current limit)};
+\node[pinlbl, left] at (12.22, -1.75) {+24V};
+\node[pinlbl, left] at (12.22, -2.25) {GND(-)};
+% --- 5. XY-MOS MOSFET MODULE ---
+\draw[module] (13.8, -2.5) rectangle (17.2, 3.7);
+\node[modtitle] at (15.5, 3.30) {MOSFET Module};
+\node[modsub] at (15.5, 2.90) {(XY-MOS / Dual D4184)};
+% Logic input pins
+\node[pinlbl, right] at (13.88, 2.50) {TRIG};
+\node[pinlbl, right] at (13.88, 1.85) {GND};
+% Wires: PCA9685 -> XY-MOS
+\draw[wsig] (12.3, 2.50) -- (13.8, 2.50);
+\draw[wgnd] (12.3, 1.85) -- (13.8, 1.85);
+\node[modsub, above] at (13.05, 2.54) {Ch\,0/1};
+% Power input screw terminals on XY-MOS
+\node[pinlbl, right] at (13.88, -1.75) {VIN+};
+\node[pinlbl, right] at (13.88, -2.25) {VIN-};
+% Wires: 24V Supply -> XY-MOS
+\draw[w24v]
+(12.3, -1.75) -- (13.8, -1.75);
+\draw[wgndheavy] (12.3, -2.25) -- (13.8, -2.25);
+% Internal shared ground dashed line & note
+\draw[draw=muted, dashed, line width=0.65pt] (14.18, 1.62) -- (14.18, -2.02);
+\node[modsub, align=center] at (15.55, 0.35) {Low-side\\N-MOSFET\\switch};
+% Load output screw terminals on XY-MOS
+\node[pinlbl, left] at (17.12, 1.15) {OUT+};
+\node[pinlbl, left] at (17.12, -1.15) {OUT-};
+% --- 6. SOLENOID & FLYBACK DIODE ---
+\draw[module] (18.95, -1.7) rectangle (21.25, 1.7);
+\node[modtitle] at (20.10, 0.48) {JF-1039B\\Solenoid};
+\node[modsub] at (20.10, -0.38) {24\,V DC\\$25.4\,\Omega$};
+% Wires: XY-MOS -> Solenoid
+\draw[w24v]
+(17.2, 1.15) -- (18.95, 1.15);
+\draw[wgndheavy] (17.2, -1.15) -- (18.95, -1.15);
+% Parallel Flyback Diode centered at x = 18.08 (plenty of clearance from both boxes)
+\fill[ink] (18.08, 1.15) circle (1.7pt);
+\fill[ink] (18.08, -1.15) circle (1.7pt);
+\draw[ink, line width=1.0pt] (18.08, -1.15) -- (18.08, -0.25);
+\draw[ink, line width=1.0pt, fill=white] (17.85, -0.25) -- (18.31, -0.25) -- (18.08, 0.25) -- cycle;
+\draw[ink, line width=1.5pt] (17.82, 0.27) -- (18.34, 0.27);
+\draw[ink, line width=1.0pt] (18.08, 0.27) -- (18.08, 1.15);
+\node[modsub, above, align=center] at (18.08, 1.24) {1N4007\\[-1pt]Flyback};
+% --- 7. FSR 402 FORCE SENSOR VOLTAGE DIVIDER ---
+\draw[w5v] (4.25, -0.3) -- (4.25, -1.05);
+\draw[draw=ink, fill=white, line width=0.95pt] (4.25, -1.65) circle (0.52cm);
+\draw[ink, line width=0.85pt] (4.25, -1.18) -- (4.25, -1.32) -- (4.40, -1.40) -- (4.10, -1.52) -- (4.40, -1.64) -- (4.10, -1.76)
+-- (4.40, -1.88) -- (4.25, -1.96) -- (4.25, -2.12);
+\draw[->, ink, line width=0.75pt] (3.88, -1.95) -- (4.60, -1.35);
+\node[modtitle, left] at (3.60, -1.52) {FSR 402};
+\node[modsub, left] at (3.60, -1.90) {(Force Sensor)};
+% Junction at A0
+\draw[wadc] (4.25, -2.23) -- (4.25, -2.55) -- (5.40, -2.55);
+\fill[wireadc] (5.40, -2.55) circle (1.8pt);
+\draw[wadc] (5.40, -2.55) -- (5.40, -0.3);
+% Stacked 2-line ADC label centered cleanly inside channel (5.40 .. 6.55)
+\node[modsub, align=center, text=wireadc] at (5.98, -1.45) {5\,kHz\\[-1pt]ADC};
+% 10 kOhm pull-down resistor
+\draw[ink, line width=1.0pt] (5.40, -2.55) -- (5.40, -2.85)
+-- (5.57, -2.95) -- (5.23, -3.11) -- (5.57, -3.27) -- (5.23, -3.43) -- (5.57, -3.59) -- (5.23, -3.75)
+-- (5.40, -3.85) -- (5.40, -4.15);
+\node[modtitle, left] at (5.10, -3.33) {$10\,\text{k}\Omega$};
+\node[modsub, left] at (5.10, -3.70) {Pull-down};
+% Return to Arduino GND + ground symbol
+\draw[wgnd] (5.40, -4.15) -- (6.55, -4.15) -- (6.55, -0.3);
+\fill[wiregnd] (5.98, -4.15) circle (1.7pt);
+\draw[wgnd] (5.98, -4.15) -- (5.98, -4.40);
+\draw[wgnd] (5.73, -4.40) -- (6.23, -4.40);
+\draw[wgnd] (5.83, -4.52) -- (6.13, -4.52);
+\draw[wgnd] (5.92, -4.64) -- (6.04, -4.64);
+% --- 8. WIRE LEGEND BOX (8.80 .. 21.25 = 12.45 cm wide, ample internal margin) ---
+\draw[draw=panelborder, line width=0.8pt, fill=white, rounded corners=3.5pt] (8.80, -4.55) rectangle (21.25, -3.00);
+\node[font=\sffamily\bfseries\scriptsize, text=ink, right] at (9.05, -3.30) {WIRE LEGEND \& KEY NOTES:};
+\draw[w5v] (9.08, -3.72) -- (9.78, -3.72);
+\node[modsub, right] at (9.86, -3.72) {+5\,V Logic};
+\draw[w24v] (12.30, -3.72) -- (13.00, -3.72);
+\node[modsub, right] at (13.08, -3.72) {+24\,V Coil Power};
+\draw[wsig] (16.40, -3.72) -- (17.10, -3.72);
+\node[modsub, right] at (17.18, -3.72) {Digital / I2C / PWM};
+\draw[wadc] (9.08, -4.18) -- (9.78, -4.18);
+\node[modsub, right] at (9.86, -4.18) {Analog Sense (\texttt{A0})};
+\draw[wgndheavy] (12.85, -4.18) -- (13.55, -4.18);
+\node[modsub, right] at (13.63, -4.18) {Ground (\texttt{GND})};
+\node[modsub, right] at (16.40, -4.18) {Note\,21 = Ch\,0,\enspace Note\,22 = Ch\,1};
+\end{tikzpicture}
+}
+  \caption{Wiring of the solenoid characterization bench test}
+  \label{fig:bench-wiring}
+\end{figure}
+
+The connections were made as shown in Figure~\ref{fig:bench-wiring}. The team wanted a test that
+simulates closely how the solenoid will behave in the final installation, which is why the PCA9685
+was used in the connection.
+
+\textbf{Results.} At full power, the plunger took 15~ms to 18~ms from the command to contact. Two
+limits set the useful pulse range:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Minimum pulse:} no pulse below 9.5~ms reached the stop, and pulses from 10~ms to
+        11~ms were unreliable. Pulses of 11.5~ms or more reached it every time.
+  \item \textbf{Saturation:} after about 14~ms, a longer pulse added no force. By then the plunger
+        has already hit the stop, so the extra on-time only heats the coil and makes the plunger
+        rattle on the rebound.
+\end{itemize}
+So pulse length alone gives only a narrow band of strike force, from about 11.5~ms to about
+14~ms. The current firmware maps MIDI velocity to pulse length (10~ms to 80~ms; 12~ms to 16~ms with
+the bench tuning). Because the force saturates after about 14~ms, the design changes in MTE~482 to
+a fixed pulse of at least 16~ms with the strength set by PWM duty
+(Section~\ref{sec:striking-speed}).
+
+\subsubsection{Power Supply and Budget}
+\label{sec:power-supply}
+
+The 24~V for the driver boards comes from a Mean Well LRS-350-24 (24~V, 14.6~A, 350~W). The host
+computer uses its own USB-C supply from a different power outlet. The Nano and the PCA9685 logic run
+on 5~V from the USB port of the host. So the solenoids never share a supply with the logic, and the
+coil switching noise cannot reset the controller.
+
+The worst case is 8 coils on at once. The software cap is two coils at once (configurable). The
+24~V supply and the driver boards are sized for eight. Table~\ref{tab:power-budget} gives the
+budget.
+
+\begin{table}[H]
+  \centering
+  \caption{24~V power budget}
+  \label{tab:power-budget}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    & \textbf{Per coil} & \textbf{8 coils (worst case)}\\
+    \midrule
+    Current, $I = V/R$ & 0.4~A & 3.2~A\\
+    Power, $P = V^2/R$ & 9.6~W & 76.8~W\\
+    Required supply (load $\times$ 1.2) & -- & 92.2~W\\
+    LRS-350-24 rating & -- & 350~W (14.6~A)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The supply meets the design rule that it must be rated at least 120\,\% of the worst-case load. It is
+much larger than needed. The team kept the large margin on purpose, so that it runs cool and the
+voltage does not sag when several coils switch on together.
+

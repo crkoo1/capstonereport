@@ -1,0 +1,42 @@
+\contentsline {table}{\numberline {1}{\ignorespaces Design objectives}}{2}{table.caption.1}%
+\contentsline {table}{\numberline {2}{\ignorespaces Design criteria}}{3}{table.caption.2}%
+\contentsline {table}{\numberline {3}{\ignorespaces Patents reviewed}}{4}{table.caption.3}%
+\contentsline {table}{\numberline {4}{\ignorespaces Scoring scale for the actuation concepts}}{10}{table.caption.11}%
+\contentsline {table}{\numberline {5}{\ignorespaces Weighted decision matrix for the actuation mechanism}}{10}{table.caption.12}%
+\contentsline {table}{\numberline {6}{\ignorespaces Scoring scale for the sensing options}}{12}{table.caption.13}%
+\contentsline {table}{\numberline {7}{\ignorespaces Weighted decision matrix for the sensing method}}{13}{table.caption.14}%
+\contentsline {table}{\numberline {8}{\ignorespaces Action model values for one key near C4}}{18}{table.caption.18}%
+\contentsline {table}{\numberline {9}{\ignorespaces Required rod force for each dynamic level}}{19}{table.caption.19}%
+\contentsline {table}{\numberline {10}{\ignorespaces FEA load cases and results for one key}}{20}{table.caption.20}%
+\contentsline {table}{\numberline {11}{\ignorespaces Mechanical design against the specifications}}{22}{table.caption.22}%
+\contentsline {table}{\numberline {12}{\ignorespaces 24~V power budget}}{28}{table.caption.27}%
+\contentsline {table}{\numberline {13}{\ignorespaces Modules of the host application}}{30}{table.caption.28}%
+\contentsline {table}{\numberline {14}{\ignorespaces Component selection for one driver board}}{33}{table.14}%
+\contentsline {table}{\numberline {15}{\ignorespaces Total cost of each buying option, including shipping (CAD, before tax)}}{34}{table.caption.30}%
+\contentsline {table}{\numberline {16}{\ignorespaces Striking speed at each pulse length (short sweep, 3 trials each)}}{38}{table.caption.31}%
+\contentsline {table}{\numberline {17}{\ignorespaces Heat from the 0.4~A coil on the acrylic board (24~V, room at 25~$^\circ $C, from cold)}}{41}{table.caption.34}%
+\contentsline {table}{\numberline {18}{\ignorespaces Transcription results on \textit {Old MacDonald}}}{43}{table.caption.35}%
+\contentsline {table}{\numberline {19}{\ignorespaces Playback timing over seven runs of 25 strikes}}{45}{table.caption.36}%
+\contentsline {table}{\numberline {20}{\ignorespaces Solenoid bench results}}{47}{table.caption.38}%
+\contentsline {table}{\numberline {21}{\ignorespaces Compliance with the objectives and constraints}}{48}{table.21}%
+\contentsline {table}{\numberline {22}{\ignorespaces Expected performance of the final design}}{50}{table.caption.39}%
+\contentsline {table}{\numberline {23}{\ignorespaces Project budget (CAD)}}{52}{table.caption.41}%
+\contentsline {table}{\numberline {24}{\ignorespaces Spending to date (CAD, as of December 8, 2026)}}{52}{table.caption.42}%
+\contentsline {table}{\numberline {25}{\ignorespaces Expected remaining costs for 88 keys (CAD)}}{53}{table.caption.43}%
+\contentsline {table}{\numberline {26}{\ignorespaces Project risks}}{54}{table.26}%
+\contentsline {table}{\numberline {27}{\ignorespaces Input values for one key near C4}}{65}{table.caption.48}%
+\contentsline {table}{\numberline {28}{\ignorespaces Derived values for one key near C4}}{65}{table.caption.49}%
+\contentsline {table}{\numberline {29}{\ignorespaces Required average rod force and push time for each dynamic level}}{66}{table.caption.50}%
+\contentsline {table}{\numberline {30}{\ignorespaces Nomenclature for the action model}}{67}{table.caption.51}%
+\contentsline {table}{\numberline {31}{\ignorespaces Mechanical values used in this appendix (from Appendix~A)}}{69}{table.caption.53}%
+\contentsline {table}{\numberline {32}{\ignorespaces Pulse model against measurement (test unit)}}{71}{table.caption.56}%
+\contentsline {table}{\numberline {33}{\ignorespaces 24~V load cases}}{72}{table.caption.57}%
+\contentsline {table}{\numberline {34}{\ignorespaces Diode clamp against Zener clamp}}{76}{table.caption.60}%
+\contentsline {table}{\numberline {35}{\ignorespaces Copper against IPC-2221}}{79}{table.caption.64}%
+\contentsline {table}{\numberline {36}{\ignorespaces Where to fit the pull-ups (six boards, 370~pF)}}{81}{table.caption.66}%
+\contentsline {table}{\numberline {37}{\ignorespaces Thermal model inputs}}{82}{table.caption.68}%
+\contentsline {table}{\numberline {38}{\ignorespaces Full system bill of materials, 88 keys (rough estimate)}}{86}{table.38}%
+\contentsline {table}{\numberline {39}{\ignorespaces Bill of materials, one board}}{87}{table.39}%
+\contentsline {table}{\numberline {40}{\ignorespaces Board parts at three suppliers, one board (CAD, before tax)}}{89}{table.40}%
+\contentsline {table}{\numberline {41}{\ignorespaces Full order for one board (CAD, before tax)}}{90}{table.caption.72}%
+\contentsline {table}{\numberline {42}{\ignorespaces Purchases to date}}{90}{table.42}%

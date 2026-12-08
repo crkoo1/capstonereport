@@ -1,0 +1,48 @@
+% ---------------------------- Front matter ---------------------------
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+\textbf{Problem.} Piano students have one lesson each week, and a lesson costs about 64~CAD to
+66~CAD an hour in Waterloo. Between lessons, they practise alone. Bad habits that nobody corrects
+during this practice are costly and difficult to unlearn. Students need low-cost feedback during
+practice.
+
+\textbf{Solution.} D.A.V.I.D is a retrofit demonstration and feedback system that sits underneath
+an old upright piano. It stands for Dynamic Audio-Visual Instruction Device. The name also honours
+King David, whose harp playing brought calm to King Saul. The system has two parts. For
+demonstration, one solenoid under each of the 88 keys pushes the key, so that the piano plays a
+selected piece by itself. For feedback, a microphone listens to the student, software turns the
+sound into notes, and a touchscreen shows the wrong notes and the timing errors.
+
+\textbf{Key results.} The team tested the software and the drive path on a laptop and a bench
+setup. The results are:
+\begin{itemize}[itemsep=0pt]
+  \item The software detected 100\,\% of the notes on synthetic audio.
+  \item On the real piano, 92.3\,\% of the detected notes were correct (objective: 90\,\%).
+  \item The largest playback timing error was 33.3~ms (objective: 200~ms).
+  \item By design, the system adds 0~g of force to a key when it is off (limit: 25~g), because a
+        1.1~mm gap keeps the push rod off the key.
+  \item The force model predicts four dynamic levels (objective: three). The 0.4~A solenoids must
+        still confirm this in MTE~482.
+  \item The expected total project cost is about 1{,}841~CAD (objective: under 12{,}000~CAD, with
+        a budget of 2{,}200~CAD).
+\end{itemize}
+
+\textbf{Still open.} The final 0.4~A solenoids arrive in early January. Until then, the team has
+not measured their force on a key. The heat test on the acrylic mounting board has not been done
+either. Both tests are planned for MTE~482. Sections~\ref{sec:force-check} and~\ref{sec:heat-noise}
+explain them.
+
+\clearpage
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+
+\clearpage
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+

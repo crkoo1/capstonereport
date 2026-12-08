@@ -1,0 +1,69 @@
+% =====================================================================
+\section{Recommendations}
+\label{sec:recommendations}
+
+The recommendations below follow from the open items in Section~\ref{sec:test-open} and from the
+limits found in testing, in order of priority for MTE~482.
+
+Error labelling should be tested with deliberate mistakes. Section~\ref{sec:test-transcription}
+measured false alarms but not how reliably real mistakes are labelled. Known pieces played with
+planned wrong notes, missed notes and timing errors, recorded with the installed microphone, would
+measure the precision and recall of each label against the 90\,\% objective.
+
+The per-note feedback that the student sees should be built next. The prototype reports totals and a
+piano-roll chart (Section~\ref{sec:feedback}); the learner interface should label each note as
+correct, wrong, missed, early or late, using the 125~ms threshold of Section~\ref{sec:timing}.
+
+Timestamp accuracy should be measured on the real piano. An installed solenoid strikes at known
+times, so recordings of it playing the piano provide the reference that Section~\ref{sec:timing}
+lacked; a digital piano with MIDI output is an alternative.
+
+The ghost-note filter should be re-tuned on recordings from the installed piano and microphone, then
+checked on long held notes, which it split on the real piano, and on fast repeated notes
+(Section~\ref{sec:test-transcription}).
+
+Transcription should be tested on chords and two-handed playing, since the tests used a single-line
+melody and notes played an octave apart at the same moment can merge.
+
+The microphone's mounting position should be chosen by recording the same test piece from several
+candidate positions, with and without background noise; in one playback run, room noise masked a
+strike (Section~\ref{sec:test-playback}).
+
+The absolute playback delay should be measured on the installed system, with command times and
+acoustic note starts on one clock, so that the planner can add it to its lead times
+(Section~\ref{sec:test-playback}).
+
+Strike timing should move off the laptop, whose operating system delayed one command by 15.9~ms
+(Section~\ref{sec:test-playback}). Timestamped commands that the microcontroller releases at their
+planned time, as the ROS~2 design allows (Section~\ref{sec:software}), would remove this error.
+
+Playback tests should include the PCA9685 driver board, several solenoids playing chords and the
+full power supply. The software cap of two coils at once (configurable) should be raised only after
+the supply and the peak-power budget of Section~\ref{sec:electrical} are confirmed by measurement.
+
+Every output should fail safe in hardware. During bench setup, firmware that did not match the
+wiring held a MOSFET input high and kept a solenoid energized until it became hot. PCB3 already has a
+10~k$\Omega$ gate pull-down on every MOSFET (Section~\ref{sec:driver-board}). The team should verify
+the pull-downs on the built board, and check the firmware configuration against the wiring before
+power is applied.
+
+The acoustic dynamics should be measured. Velocity maps to pulse length as designed
+(Section~\ref{sec:test-firmware}). The design changes in MTE~482 to a fixed pulse of at least 16~ms
+with the strength set by PWM duty, and whether the PWM duty gives three repeatable loudness levels
+is untested. At least ten strikes for each candidate setting, recorded with a fixed microphone,
+would show whether the levels are distinct.
+
+The mechanical design needs four measurements on the test piano and the installed hardware:
+\begin{enumerate}[itemsep=2pt,topsep=2pt]
+  \item measure the let-off distance, the action ratio and the rod position $c$ on the test piano,
+        which the action model in Appendix~A currently estimates;
+  \item measure force against stroke for the 0.4~A coil, because the force prediction uses its
+        25~N rating and the sample coil used in the bench tests is stronger;
+  \item do the thermocouple test on the acrylic board (Section~\ref{sec:heat-noise});
+  \item measure the rail deflection under load on the installed rail (Section~\ref{sec:mechanical}).
+\end{enumerate}
+
+If the thermocouple test shows that the plunger heats faster than modelled, the heat should be spread
+with an aluminum heat-spreader strip under each row of solenoids, or with a thermal path from the
+board to the rail. The limiter constants should be cut by 25\,\% until then.
+

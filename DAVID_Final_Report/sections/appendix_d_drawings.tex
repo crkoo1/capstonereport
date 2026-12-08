@@ -1,0 +1,36 @@
+\clearpage
+\section*{Appendix D: Engineering Drawings}
+\addcontentsline{toc}{section}{Appendix D: Engineering Drawings}
+
+This appendix contains the engineering drawings that are complete at the time of this report.
+At this time, one detailed part drawing is complete: the solenoid mounting board
+(Figures~\ref{fig:drw-board-1} to~\ref{fig:drw-board-3}). The mounting board is the main custom
+part of the actuation module, because it sets the position of each solenoid under its key. Thus
+the team made this drawing first.
+
+The mounting board is a laser-cut acrylic plate, 450~mm $\times$ 167~mm $\times$ 5~mm. Each
+solenoid uses two mounting holes, so the 60 holes carry 30 solenoids, in two staggered rows. One
+board is one module of 30 keys, and three modules give 90 positions for the 88 keys. Sheet~1
+gives the views, the overall dimensions, the material and the manufacturing notes. Sheets~2
+and~3 give the hole table: the $X$ and $Y$ position of each of the 60 holes of 4.50~mm diameter,
+measured from the datum at the lower-left corner of the board. The laser cutter uses the 1:1 DXF
+file that the drawing references, so the drawing is the inspection reference for the cut part.
+
+The other drawings are not complete yet. These are the assembly drawing of one module (mounting
+board, solenoids, push rods and rail), the detail drawing of the push rod and the drawing of the
+rail supports. The team will make these drawings during the pilot build in MTE~482, when the rest
+gap and the rail deflection are measured on the test piano (Section~\ref{sec:mechanical}).
+
+\newcommand{\drawingpage}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.97\linewidth,page=#1]{figures/solenoid_mounting_board_drawing.pdf}}%
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+\drawingpage{1}{Solenoid mounting board, sheet 1 of 3: views, overall dimensions and notes}{fig:drw-board-1}
+\drawingpage{2}{Solenoid mounting board, sheet 2 of 3: hole table, holes A1 to A35}{fig:drw-board-2}
+\clearpage
+\drawingpage{3}{Solenoid mounting board, sheet 3 of 3: hole table, holes A36 to A60}{fig:drw-board-3}
+

@@ -1,0 +1,325 @@
+% =====================================================================
+\section{Design Analysis}
+
+This section checks the design with analysis and bench tests. Section~\ref{sec:timing} covers
+key press timing. Section~\ref{sec:striking-speed} measures how fast the solenoid strikes and how
+long it takes to reach the key. Section~\ref{sec:velocity} covers how finely the strike speed can be
+controlled. Section~\ref{sec:heat-noise} looks at the heat and noise from the solenoids.
+
+The bench tests in Section~\ref{sec:striking-speed} used a sample JF-1039B with the same frame,
+plunger and 10~mm stroke as the 24~V, 0.4~A solenoids in the final build, but a different winding
+(25.4~$\Omega$, about 0.95~A at 24~V). The team uses its data only for the test method and the
+timing results. The exact numbers may shift on the final solenoids, which have not arrived yet. The
+final solenoids are expected to play all three dynamic levels on the piano keys. The team will
+confirm this with the 0.4~A coils in MTE~482. The full calculations for this section are in
+Appendix~B.
+
+\subsection{Key Press Timing}
+\label{sec:timing}
+
+The feedback system timestamps each note so that it can flag notes played early or late. The
+original problem statement set a 5~ms timestamp resolution, which assumed a sensor under each key.
+With the selected microphone (Section~\ref{sec:feedback}), each timestamp is instead the start of
+the note's sound, estimated from the recording. This section derives the achievable resolution,
+explains why the target was revised to 20~ms, and checks the measured result.
+
+The transcription model, basic-pitch \cite{basicpitch,bittner2022}, works at a sample rate $f_s$ of 22{,}050~Hz
+and advances by a hop $H$ of 256 samples between frames, so the time step between frames is:
+\begin{equation}
+  \Delta t = \frac{H}{f_s} = \frac{256}{22\,050\ \text{Hz}} = 11.6\ \text{ms}
+  \label{eq:frame}
+\end{equation}
+
+Rounding a note start to the nearest frame alone gives an error of up to half a frame:
+\begin{equation}
+  |e_q| \le \frac{\Delta t}{2} = 5.8\ \text{ms}
+  \label{eq:quant}
+\end{equation}
+
+The model can also mark a start one frame early or late while the note's attack builds, so the total
+error can exceed this bound.
+
+The required resolution follows from the feedback objective, which is to flag notes played 0.125~s
+or more off time, one sixteenth note at 120 beats per minute:
+\begin{equation}
+  T = \frac{60\ \text{s} / 120}{4} = 0.125\ \text{s}
+  \label{eq:threshold}
+\end{equation}
+
+A note whose true timing error is $t$ is classified correctly whenever $|t - T| > e_{\max}$, where
+$e_{\max}$ is the largest measurement error, so only notes within $e_{\max}$ of the threshold can be
+misjudged. With $e_{\max} = 20$~ms, this band runs from 105~ms to 145~ms, and every clearly on-time
+or clearly late note is classified correctly. The difference between 5~ms and 11.6~ms is about 5\,\%
+of the threshold, so a finer timestamp would not change the feedback. The team therefore revised the
+target to 20~ms, about one sixth of the threshold, which the microphone design meets without any
+sensor in the piano.
+
+On synthetic audio, where every true note start is known (Section~\ref{sec:test-transcription}), the
+timestamp error over the 25 notes of the test song was 14.1~ms at most, 5.1~ms on average and 4.2~ms
+at the median. The average is below the 5.8~ms bound of Equation~\eqref{eq:quant}, and the worst
+case exceeds it by less than one frame, as the frame analysis predicts. The worst case meets the
+20~ms target and narrows the band of possible misjudgement to 111~ms to 139~ms. Real-piano
+timestamps were not measured, because no independent record of the true note starts existed;
+Section~\ref{sec:recommendations} proposes the installed solenoids as that reference.
+
+Timestamps are taken from the recording after the take, so processing time does not affect them; the
+19~s test song took about 1.2~s to transcribe. The revised resolution supports the timing-feedback
+and invasiveness criteria of Section~\ref{sec:criteria}.
+
+\subsection{Solenoid Striking Speed}
+\label{sec:striking-speed}
+
+The team tested how fast the solenoid plunger moves and how long it takes to reach the key. The
+speed sets how hard the key is struck (objective: strike dynamics, at least three levels). The time
+from command to impact sets how early the software must send each strike (objective: playback
+timing).
+
+\subsubsection{Test Setup}
+
+The team tested one JF-1039B test unit on November~16, 2026. It has the same frame, plunger and
+10~mm stroke as the solenoids in the final build (Section~\ref{sec:solenoid}). The Nano Every drove
+it through the PCA9685 and a MOSFET at 24~V and 100\,\% duty. Only the pulse length changed. The
+plunger travelled 10~mm to an FSR~402 force sensor on the fixture stop. The Nano sampled the FSR at
+5~kHz (0.2~ms steps) and started the clock when the output turned on, so the USB delay is not part
+of the timing. Contact is the first sample more than 20 counts above the resting level.
+
+The team ran four sweeps: zero gap (18 trials), long pulses from 20~ms to 150~ms (82 trials), short
+pulses from 2~ms to 20~ms (30 trials), and a fine sweep from 8~ms to 15~ms (62 of 75 trials kept).
+Trials with rebound rattle, where contact lasted more than 10~ms, were removed.
+
+\subsubsection{Method}
+
+The test does not measure speed directly. Speed is found from the arrival time, which has two parts:
+\begin{equation}
+  t_c = t_d + t_f
+  \label{eq:arrival}
+\end{equation}
+where $t_c$ is the time from command to contact, $t_d$ is the delay before the coil builds up force,
+and $t_f$ is the flight time over the gap $d = 10$~mm. The team measured $t_d$ directly with no gap.
+When the coil stays on for the whole flight, and with constant acceleration from rest:
+\begin{equation}
+  a = \frac{2d}{t_f^2}, \qquad v_i = a\, t_f
+  \label{eq:accel}
+\end{equation}
+When a pulse of length $p$ ends before contact, the plunger is pushed for $t_p = p - t_d$ and then
+coasts at $v_1 = a\, t_p$:
+\begin{equation}
+  t_c = p + \frac{d - \tfrac{1}{2} a t_p^2}{v_1}
+  \label{eq:short-pulse}
+\end{equation}
+Nothing in this model is fitted to the short pulses: $t_d$ comes from the zero-gap run and $a$ from
+the full-power runs. So the short-pulse results are an independent check of the model.
+
+\subsubsection{Results}
+
+The force-onset delay is $t_d = 5.05 \pm 0.15$~ms ($n = 18$). With the coil on through impact
+(pulses of 16~ms or more), contact comes at $t_c = 15.38 \pm 0.27$~ms ($n = 94$). So the flight
+takes $t_f = 10.3$~ms, and:
+\begin{equation}
+  a = \frac{2 \times 0.010~\text{m}}{(0.0103~\text{s})^2} \approx 187~\text{m/s}^2, \qquad
+  v_i = 187 \times 0.0103 \approx 1.9~\text{m/s}
+  \label{eq:accel-result}
+\end{equation}
+About a third of the time to contact is the coil building up force, not the plunger moving.
+Table~\ref{tab:striking-speed} gives the speed at each pulse length.
+
+\begin{table}[H]
+  \centering
+  \caption{Striking speed at each pulse length (short sweep, 3 trials each)}
+  \label{tab:striking-speed}
+  \small
+  \begin{tabularx}{\linewidth}{lcCCCC}
+    \toprule
+    \textbf{Level} & \textbf{Pulse (ms)} & \textbf{Contact, measured (ms)} & \textbf{Contact, model (ms)} & \textbf{Impact speed (m/s)} & \textbf{Speed against loud}\\
+    \midrule
+    Soft & 10 & $18.2 \pm 0.5$ & 18.3 & 0.9 & 0.55\\
+    Medium & 12 & $15.9 \pm 0.5$ & 16.2 & 1.3 & 0.78\\
+    Loud & 14 & $15.3 \pm 0.2$ & 15.5 & 1.7 & 1.00\\
+    Full power & 16 or more & $15.4 \pm 0.3$ & 15.4 & 1.9 & 1.15\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The model agrees with the measured contact times within 0.3~ms. Pulses from 8.0~ms to 9.5~ms never
+reached the stop (0 of 20). From 11.5~ms up, every trial arrived (40 of 40). Between 10~ms and 11~ms,
+the plunger arrived 3 of 3 times in one run but only 1 of 5 times in the next. Within a run, the
+contact time varied by 0.1~ms to 0.5~ms (Figures~\ref{fig:arrival-time} and~\ref{fig:timing-budget}).
+
+\reportfigure[0.8\linewidth]{fig_4-2a_arrival_time.png}{Command-to-contact time against pulse length, with the kinematic model}{fig:arrival-time}
+
+\reportfigure[0.8\linewidth]{fig_4-2b_timing_budget.png}{Timing breakdown for soft, medium and loud strikes}{fig:timing-budget}
+
+\subsubsection{Link to the Criteria}
+
+\textbf{Strike dynamics.} Pulse length alone gives three ordered speeds: about 0.9, 1.3 and
+1.7~m/s. But the soft level is at the reach threshold, so it is not reliable: no pulse below
+9.5~ms arrived, pulses of 10~ms to 11~ms were unreliable, and pulses of 11.5~ms or more were
+reliable. After about 14~ms, a longer pulse added no force. The usable window is therefore only
+about 11.5~ms to 14~ms. The current firmware maps MIDI velocity to pulse length (10~ms to 80~ms;
+12~ms to 16~ms with the bench tuning). Because the force saturates after about 14~ms, the design
+changes in MTE~482 to a fixed pulse of at least 16~ms with the strength set by PWM duty
+(Section~\ref{sec:velocity}). A pulse of at least 16~ms keeps the coil on until impact.
+
+\textbf{Playback timing.} Command to contact takes 15.3~ms to 18.2~ms, plus about 0.5~ms for the
+I\textsuperscript{2}C write. The difference between levels is 2.9~ms. The software already sends each
+strike 13~ms to 262~ms early, so this is covered with a large margin.
+
+\subsubsection{Limitations}
+
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item Speed comes from arrival time, not from a direct measurement. A real solenoid pulls harder
+        as the gap closes, so the constant-acceleration model probably underestimates the final
+        speed.
+  \item The team tested one solenoid, with 3 to 5 trials for each setting, against a fixed stop with
+        no key attached.
+  \item The winding of the test unit (25.4~$\Omega$, about 0.95~A) was not identical to the final
+        0.4~A solenoids, so the exact times and speeds may shift. The final solenoids are expected
+        to play all three levels on the piano, but these timing measurements have not yet been
+        repeated on them. The team will repeat them in MTE~482.
+\end{itemize}
+The full calculations are in Appendix~B.
+
+\subsection{Velocity Control Granularity}
+\label{sec:velocity}
+
+The system is expected to produce four repeatable velocity levels, which meets the strike dynamics
+objective of at least three levels. The prediction comes from the force model in
+Section~\ref{sec:force-levels}, which uses the 25~N rating of the 0.4~A coil and predicts four
+levels (\textit{pp}, \textit{p}, \textit{mp} and \textit{mf}; Section~\ref{sec:force-check}). The
+bench test in Section~\ref{sec:striking-speed} checked the timing and the reach threshold. It
+varied the pulse length and not the PWM duty cycle, and the design sets the strike strength with
+the duty cycle, so that test does not directly give the number of levels. The PWM test is planned
+for MTE~482. The PCA9685 gives 4096 duty steps, so the resolution of the hardware does not limit
+the number of levels. The variation of the solenoids and the keys does.
+
+The piano cannot play all 128 MIDI velocities as different levels, because that is far too fine
+for the hardware. The solenoids vary: during testing, the team noticed that one of two solenoids
+made a distinctly louder sound than the other at the same voltage. In practice, many factors keep
+each solenoid from striking with exactly the same force. The test piano is also old, so some keys
+strike easily and others do not, because of friction and dust.
+
+To map the MIDI velocities, the software will group the 128 values into a few bands. More detailed
+testing will be done in MTE~482 once a solenoid is installed in the piano. It is not practical to
+finalize the mapping now, before the team knows how loud an installed key actually is. That testing
+will use the 0.4~A coils on an installed key to confirm the number of levels.
+
+\subsection{Heat and Noise}
+\label{sec:heat-noise}
+
+\subsubsection{Heat}
+
+The solenoids sit under the keys, so their heat goes into the piano. The thermal safety constraint
+(Section~\ref{sec:constraints}) is that nothing touching the piano goes above 45~$^\circ$C. The
+winding inside the solenoid can run hotter. The team uses 100~$^\circ$C as its limit, because the
+insulation class is not known.
+
+In this analysis, all of the power of the coil is assumed to turn into heat. At 24~V, each
+60~$\Omega$ coil gives off 9.6~W while it is on. A 20~ms strike adds only 0.19~J, so short notes are
+not the problem. Held notes are. The worst case that the team set is 8 adjacent keys held down for
+2 minutes.
+
+A thermal model was written in Python to check this. Each solenoid is split into a winding, a
+plunger and a frame, each with its own temperature. The solenoids are mounted on a laser-cut
+acrylic board, 450~mm $\times$ 167~mm $\times$ 5~mm, that carries 30 solenoids in two staggered
+rows (Appendix~D). The board is a 2-D grid. Acrylic is a poor conductor of heat ($k = 0.19$~W/mK,
+a typical value), so the board does not spread the heat. Most of it leaves each solenoid through
+its own frame and push rod, by natural convection to the air. The design case assumes that the board
+has no heat path to the aluminum rail, which is conservative. Most of the inputs are estimates, so
+the model gives a first answer that a test still has to confirm. The equations and inputs are in
+Appendix~B. Table~\ref{tab:heat} gives the results.
+
+\begin{table}[H]
+  \centering
+  \caption{Heat from the 0.4~A coil on the acrylic board (24~V, room at 25~$^\circ$C, from cold)}
+  \label{tab:heat}
+  \small
+  \begin{tabular}{lc}
+    \toprule
+    \textbf{Description} & \textbf{0.4~A coil}\\
+    \midrule
+    Power for each coil (W) & 9.6\\
+    8 coils on, from the wall (W) & 89\\
+    8 adjacent on: plunger reaches 45~$^\circ$C after & 3.0~min\\
+    8 adjacent on: winding reaches 100~$^\circ$C after & 7.0~min\\
+    8 keys held for 2~min: peak plunger / winding ($^\circ$C) & 42 / 66\\
+    \midrule
+    Result & Passes, with a small margin\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The 2-minute hold passes, but the plunger ends only 3~K below its limit. Each solenoid heats alone
+in about the same way, because the acrylic does not carry heat to its neighbours: one solenoid also
+reaches 45~$^\circ$C at the plunger after 3.0~min. If the board were connected to the aluminum rail
+along one long edge (contact 500~W/m\textsuperscript{2}K over a 20~mm strip, an assumption), the
+results would not change by more than 0.1~K, because the solenoid rows are more than 30~mm from the
+edge. This sensitivity case shows that a thermal path to the rail alone will not help. An aluminum
+heat-spreader strip under each row of solenoids could (Section~\ref{sec:recommendations}).
+
+\textbf{Why the firmware still needs a limiter.} Passing the 2-minute case is not sufficient on its
+own. Someone could hold keys longer, or play a piece with many held notes. Without a limiter, the
+same 8 keys bring the plunger to 126~$^\circ$C after 30 minutes. The current firmware has a 5~s hard
+limit for each output and does not hold notes. The per-key budget limiter below is the design for
+when held notes are enabled. It limits how long each coil can stay on (air at 30~$^\circ$C for the
+sizing):
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Per key:} each key has a budget of 105~s of on-time ($T_\text{MAX}$). The shortest
+        time to a limit with 8 adjacent keys is 143~s (plunger at 45~$^\circ$C). Of that, 80\,\% is
+        115~s, which rounds down to 110~s. But the plunger keeps heating after the coil turns off,
+        and a 110~s hold peaks at 45.2~$^\circ$C, so the team lowered the budget to 105~s. When the
+        budget is used up, the key turns off.
+  \item \textbf{Refill:} the budget refills at 0.08~s for each second off ($R_\text{RECOVER}$).
+        The key can play again when the budget is back to 52.5~s ($T_\text{RESUME} =
+        T_\text{MAX}/2$), which takes 656~s (10.9~min) from empty. A key that cycles at its limit is
+        on 0.08/1.08 = 7.4\,\% of the time.
+  \item \textbf{Whole piano:} a second budget keeps the average at about 2 coils on (20~W, so
+        $N_\text{AVG} = 2.08$), with $S_\text{MAX} = 8 \times 105 = 840$ coil-seconds.
+  \item \textbf{Hard cap:} the limiter allows at most 8 coils on at once ($N_\text{MAX}$). The
+        software cap is two coils at once (configurable). The 24~V supply and the driver boards
+        are sized for eight.
+\end{itemize}
+
+\textbf{Limiter results (thermal model, 2 hours, air at 30~$^\circ$C).}
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item With 8 adjacent keys asked to stay on, the plunger peaked at 44.5~$^\circ$C and the winding
+        at 68~$^\circ$C, so the limiter keeps both under their limits.
+  \item A typical piece (4 notes per second, some held notes) got 100\,\% of its requested
+        on-time, so the limiter does not interfere with normal playing. This used an assumed mix of
+        short notes (0.15~s) and held notes (1~s), so the result is an estimate.
+\end{itemize}
+
+\textbf{What the team must still check.}
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item The least certain input is how much heat flows from the winding into the plunger.
+  \item If this path is twice as good as estimated ($R_{wp} = 10$~K/W), the plunger reaches
+        47.0~$^\circ$C even with the limiter. All the limiter constants would then need to be cut
+        by 25\,\% ($T_\text{MAX}$ = 79~s, $R_\text{RECOVER}$ = 0.06), which gives 43.1~$^\circ$C.
+  \item Before the values are fixed in the firmware, the team will test one solenoid:
+        \begin{itemize}[itemsep=0pt,topsep=0pt]
+          \item mounted on the acrylic board, which will be inside the piano, at 24~V;
+          \item with a thermocouple on the push-rod tip;
+          \item logged until it reaches 45~$^\circ$C.
+        \end{itemize}
+  \item The same test will also correct the other estimates in the model.
+\end{itemize}
+
+\subsubsection{Noise}
+
+The noise has not been measured yet. The expected sources, and how the team plans to reduce them,
+are:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Strike:} the plunger hits the key with a click. This is the main source of noise.
+        A piece of felt will be put on each push rod to soften the impact.
+  \item \textbf{Return:} when the coil turns off, the plunger falls back against its end stop. An
+        O-ring at the bottom of the solenoid will damp this impact.
+  \item \textbf{PWM whine:} the PCA9685 runs PWM at 24~Hz to 1526~Hz, which is in the range that
+        people can hear \cite{pca9685}. A coil held on with PWM could hum. The firmware will not hold
+        keys with PWM for now (Appendix~B, Section~B.6), and a PWM strike lasts only about
+        16~ms.
+  \item \textbf{Supply fan:} the LRS-350-24 has a fan that turns on when the inside of the supply
+        reaches 50~$^\circ$C \cite{lrs350}. At about 89~W out of 350~W, the team expects it to stay
+        off most of the time, but this has not been checked.
+\end{itemize}
+The team will measure the sound level when it tests the new coils on an installed key, with and
+without the felt. The aim is for the strike click to be quiet compared with the piano note itself.
+

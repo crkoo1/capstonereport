@@ -1,0 +1,110 @@
+\subsection{Software Architecture}
+\label{sec:software}
+
+The software has two parts: a host application in Python and the firmware on the microcontroller.
+The host application, \texttt{pianobridge}, is a Python~3.11 package managed with uv \cite{uv},
+which installs the exact library versions from a lock file with one command. It runs the feedback
+path of Section~\ref{sec:feedback}, which turns microphone audio into notes, and the playback path,
+which turns notes into timed solenoid commands. The team's firmware on the Arduino Nano Every
+receives the commands over USB and drives the solenoids through the PCA9685 boards and MOSFETs of
+Section~\ref{sec:electrical}.
+
+The playback path maps each note $n$ to output $n-21$, which is channel $(n-21) \bmod 16$ on PCA9685
+board $\lfloor (n-21)/16 \rfloor$ at I\textsuperscript{2}C address \texttt{0x40} plus the board
+number, so six boards cover the 88 keys; notes outside the installed range are reported, never
+dropped. The planner then sends each strike early by the time its hammer needs to reach the string.
+The hammer accelerates from rest, so this lead time is twice the 42~mm hammer travel
+(Section~\ref{sec:rest-gap}) divided by the hammer speed of 0.32 to 6.4~m/s
+(Section~\ref{sec:force-levels}): 13~ms for the loudest note and 262~ms for the softest. A safety
+pass then enforces the hardware limits (at most two coils on at once, at least 100~ms before a key
+is struck again, and no output on for more than 5~s), records every change, and is confirmed by an
+independent check before the plan is encoded and sent.
+
+Commands are plain text lines sent over USB serial at 115{,}200 baud: \texttt{ON n v} strikes key
+$n$ at velocity $v$, \texttt{OFF n} releases it, \texttt{ALLOFF} releases every key, \texttt{TUNE n
+min max} sets the pulse range of key $n$, and \texttt{PING} is a heartbeat sent every 100~ms. Text
+keeps every command readable; a raw MIDI format remains available as a setting. At start-up the
+firmware switches every output off and reports how many PCA9685 boards it found. The host then
+re-sends each key's tuning and sends every command at its planned time, ending with \texttt{ALLOFF},
+which is also sent if playback is stopped.
+
+The current firmware maps MIDI velocity to pulse length (10~ms to 80~ms; 12~ms to 16~ms with the
+bench tuning). Because the force saturates after about 14~ms, the design changes in MTE~482 to a
+fixed pulse of at least 16~ms with the strength set by PWM duty
+(Section~\ref{sec:striking-speed}). The firmware releases the key after each pulse. It does not
+hold keys for now, because holding a key with PWM puts up to 1.2~W into each Zener diode
+(Appendix~B, Section~B.6). Independently of the host, the firmware turns every output off if
+nothing arrives for 500~ms, and releases any output that has been on for 5~s. This 5~s limit for
+each output is the thermal protection of the current firmware. The per-key on-time limiter of
+Section~\ref{sec:heat-noise} is the design for when held notes are enabled. The software cap is two
+coils at once (configurable). The 24~V supply and the driver boards are sized for eight.
+
+Every hardware stage has a simulation mode. A software copy of the firmware reproduces its pulse
+lengths, watchdog and hold limit, so a complete run for all 88 keys is checked on a laptop without
+hardware (Section~\ref{sec:test-simulation}), and a simulated run can be rendered as a keyboard
+video with audio (Section~\ref{sec:test-playback}). All tunable values, including the key range,
+action model, safety limits, protocol timing and firmware constants, are kept in one validated
+configuration file, with unmeasured values labelled as placeholders. Each run writes a folder with
+its schedule, command stream, safety changes, check results and plots, so every result in
+Section~\ref{sec:tests} can be reproduced.
+
+The software is used through one command-line program: \texttt{demo} runs the whole chain from audio
+to the simulated firmware; \texttt{transcribe} and \texttt{tune-filter} serve the feedback path;
+\texttt{plan}, \texttt{simulate} and \texttt{play} serve playback, the last on the real board;
+\texttt{click-timing} measures strike timing from a recording; and \texttt{render} produces the
+playback video. Table~\ref{tab:modules} lists the modules.
+
+\begin{table}[H]
+  \centering
+  \caption{Modules of the host application}
+  \label{tab:modules}
+  \small
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{5.2cm}L}
+    \toprule
+    \textbf{Stage} & \textbf{Module} & \textbf{Responsibility}\\
+    \midrule
+    Feedback & \texttt{audio\_in} & Load, save and record audio; reject silent takes\\
+    Feedback & \texttt{synth\_audio} & Render test audio with exactly known note times\\
+    Feedback & \texttt{transcribe} & Audio to notes with basic-pitch; ghost-note filter and its tuning\\
+    Feedback & \texttt{accuracy} & Score a transcription against the reference\\
+    Shared & \texttt{notes}, \texttt{songs} & Note model, MIDI file input and output, built-in test songs\\
+    Playback & \texttt{keymodule} & Map notes to outputs and boards; report notes outside the key range\\
+    Playback & \texttt{action\_model} & Velocity to hammer speed, rod force and lead time\\
+    Playback & \texttt{planner} & Strike schedule, with each strike sent early by its lead time\\
+    Playback & \texttt{safety} & Apply the hardware limits and report every change\\
+    Playback & \texttt{protocol} & Encode the schedule as timed commands with heartbeats\\
+    Simulation & \texttt{virtual\_firmware}, \texttt{virtual\_nano} & Software copies of the firmware\\
+    Simulation & \texttt{checks} & Check that a run did exactly what was planned\\
+    Hardware & \texttt{hardware} & Send a run to the real board and collect its replies\\
+    Hardware & \texttt{timing} & Detect solenoid clicks and measure strike timing\\
+    Outputs & \texttt{runfiles}, \texttt{report}, \texttt{render} & Run-folder files, report and plots, playback video\\
+    Control & \texttt{config}, \texttt{pipeline}, \texttt{demo}, \texttt{cli} & Settings, stage wiring, end-to-end demo, command line\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The host application has 394 automated tests written with pytest \cite{pytest}: 391 fast tests that
+run in about 10~s, and 3 slower tests that run the transcription model. They cover every stage, the
+agreement between the host and the firmware copy, and the hardware sender against a simulated board.
+The code is kept in a shared GitHub repository and changed through pull requests.
+
+For the final system, the team is building a ROS~2 architecture \cite{ros2} that will run on a
+Raspberry Pi beside the piano (Section~\ref{sec:system-overview}). Its \texttt{piano\_interfaces}
+package defines the messages that the parts of the system exchange: a \texttt{NoteEvent} is a note
+to play with the time it should sound, a \texttt{KeyState} is a detected key press or release with
+its time and velocity, and a \texttt{PerformanceScore} is a running count of hits, misses and wrong
+notes with the mean timing error. A \texttt{PlaySong} action starts a piece in demonstration mode,
+where the piano plays, or in practice mode, where the student plays. The \texttt{piano\_core}
+package holds the nodes: the MIDI player publishes a song's notes 200~ms before they should sound,
+and the performance evaluator matches detected key presses with the expected notes and publishes the
+score. The planner needs a lead time of up to 262~ms for the softest note, so the hardware bridge
+must use the planner lead time and not the 200~ms of the MIDI player.
+
+The ROS~2 workspace also runs without hardware: a simulated piano node fires each note at its
+scheduled time and reports key states, a simulated student plays along with adjustable missed notes,
+wrong notes and timing jitter, and a web page shows the key states on an 88-key keyboard. The next
+step is a hardware bridge node that forwards \texttt{NoteEvent} messages to the microcontroller.
+Because each event carries its play time, the bridge enables the timestamped scheduling recommended
+in Section~\ref{sec:recommendations}, and the microphone transcription of Section~\ref{sec:feedback}
+could publish its notes as \texttt{KeyState} messages for the same evaluator.
+

@@ -1,0 +1,619 @@
+% ---------------------------- Appendices -----------------------------
+\clearpage
+\section*{Appendix B: Electrical Calculations}
+\addcontentsline{toc}{section}{Appendix B: Electrical Calculations}
+
+This appendix shows the electrical and thermal calculations behind the design. Each part starts
+with the design problem, then gives the inputs, the working and the decision. The final design uses
+the 60~$\Omega$ (0.4~A) coil. The software cap is two coils at once (configurable). The 24~V supply
+and the driver boards are sized for eight. The bench values come from a sample JF-1039B with the
+same frame, plunger and stroke but a different winding (25.4~$\Omega$, about 0.95~A;
+Section~\ref{sec:solenoid}), so the team uses them only for the test method and the timing
+results. Inputs are
+marked as measured, datasheet or estimate. All mechanical values (masses, ratios, push distance,
+static load and required work) come from the action model in Appendix~A, so the two appendices use
+the same numbers.
+
+\newcommand{\apphead}[1]{\subsection*{#1}\addcontentsline{toc}{subsection}{#1}}
+
+\apphead{B.0 Design Overview}
+
+The calculations are built on the design in Section~\ref{sec:mechanical}. One solenoid sits under
+each key, on the sticker line, and pushes the key up through a push rod
+(Figure~\ref{fig:layout}). The key and the action are not changed, so a student can still play
+normally. The solenoids mount on acrylic boards that attach to an aluminum rail, and the rail is
+screwed to the piano under the keys (Figure~\ref{fig:module}, Section~\ref{sec:mounting}). A 24~V
+supply feeds six driver boards through a fused distribution block, and the host and logic run on
+their own supply (Figure~\ref{fig:electrical-system}).
+
+\apphead{B.1 Strike Energy and Solenoid Force}
+
+\textbf{Problem.} The solenoid pushes up on the key. It must throw the hammer at the string fast
+enough for the dynamic levels. Can the coil supply the work that the action needs?
+
+\textbf{Required work (from Appendix~A).} Table~\ref{tab:B1} takes the values for one key near C4
+from Tables~\ref{tab:A-derived} and~\ref{tab:A-results}. At the \textit{mf} design point
+($v_h = 3$~m/s), the rod must do 54.7~mJ of work over the 5.04~mm push to let-off: 49.1~mJ of
+kinetic energy and 5.6~mJ against the static load. Figure~\ref{fig:lever} shows the key lever model,
+with the rod at $L_r = c\,L_f$ from the balance rail and $c = 0.6$.
+
+\begin{table}[H]
+  \centering
+  \caption{Mechanical values used in this appendix (from Appendix~A)}
+  \label{tab:B1}
+  \small
+  \begin{tabularx}{\linewidth}{Lcc}
+    \toprule
+    \textbf{Quantity} & \textbf{Symbol} & \textbf{Value}\\
+    \midrule
+    Hammer travel / rod travel & $R_h$ & 8.33\\
+    Push distance at the rod to let-off & $s$ & 5.04~mm\\
+    Equivalent mass at the rod & $m_{eq}$ & 758~g\\
+    Static load at the rod (down-weight and rod weight) & $F_0$ & 1.11~N\\
+    Work against the static load, $F_0\, s$ & & 5.6~mJ\\
+    Rod speed at let-off, \textit{mf} & $v_r$ & 0.36~m/s\\
+    Kinetic energy at let-off, \textit{mf} & $T$ & 49.1~mJ\\
+    \midrule
+    \textbf{Total work at the rod, \textit{mf}} & $\bar F s$ & \textbf{54.7~mJ}\\
+    Average rod force, \textit{mp} / \textit{mf} (no safety factor) & $\bar F$ & 5.44~N / 10.86~N\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{What the sample coil gives.} The bench test unit is the stronger sample coil (25.4~$\Omega$,
+about 0.95~A), not the 0.4~A coil of the final design. From the bench test (B.2), it gave the free
+plunger an
+average acceleration of 187.5~m/s\textsuperscript{2}. With the 30~g rod and plunger
+($m_r$ in Appendix~A), that is a net force of $F = m a = 0.030 \times 187.5 = 5.6$~N. Over the
+5.04~mm push, the work is $5.6 \times 0.00504 = 28$~mJ if the force is constant. Solenoid force
+rises as the gap closes, so the real work can be up to about twice that, 57~mJ. The hammer speed
+follows from Equation~\eqref{eq:A-vh} with $\bar F s = W$:
+\[
+  v_h = R_h \sqrt{\frac{2\,(W - F_0 s)}{m_{eq}}}
+      = 8.33 \sqrt{\frac{2\,(W - 5.6~\text{mJ})}{0.758~\text{kg}}}
+\]
+For the sample coil, $W = 28$~mJ to 57~mJ gives $v_h = 2.0$~m/s to 3.1~m/s.
+
+\reportfigureS[0.7\linewidth]{A05_hammer_speed_vs_work.png}{Hammer speed at let-off against rod work}{Hammer speed at let-off against the work that the solenoid delivers at the rod. The thick segment is the range from the test unit (28~mJ to 57~mJ). Its upper end reaches the 54.7~mJ needed for 3~m/s}{fig:B5}
+
+\textbf{Result.} The bench values bracket the \textit{mp} and \textit{mf} levels of
+Table~\ref{tab:A-results}. The constant-force value (5.6~N) is just above the 5.44~N that
+\textit{mp} needs, and the upper value (about 11~N) is just above the 10.86~N that \textit{mf} needs.
+Neither includes the safety factor of 1.3 (Section~A.7). This is an estimate: the plunger has not
+been weighed, the action masses are from the model, and the real force rises as the gap closes. On
+the piano, the final 0.4~A solenoids are expected to play all three dynamic levels. The bench force
+estimate above comes from the stronger sample coil, so it cannot be used directly for the 0.4~A coil.
+The prediction for the 0.4~A coil is based on its 25~N rating and the force model in Appendix~A
+(Section~\ref{sec:force-check}). The team will measure force against stroke for the 0.4~A coil in
+MTE~482 (Section~\ref{sec:test-solenoid}).
+
+\apphead{B.2 Striking Speed and Timing}
+
+\textbf{Problem.} How fast does the plunger reach the key, and is the delay short and repeatable
+enough for playback timing (200~ms limit)?
+
+\textbf{Given} (measured on the test unit, gap $d = 10$~mm). Force-onset delay with zero gap:
+$t_d = 5.053 \pm 0.15$~ms ($n = 18$). Command to contact with the coil on through impact:
+$t_c = 15.382 \pm 0.27$~ms ($n = 94$). The $\pm$ values are one standard deviation between strikes.
+
+\reportfigure[0.6\linewidth]{A06_bench_fixture.png}{Bench fixture for the striking-speed tests: one solenoid pushes a force sensor across a fixed 10~mm gap (November~16 bench test)}{fig:B6}
+
+\textbf{Flight time, acceleration and impact speed.} With constant acceleration from rest:
+\[
+  t_f = t_c - t_d = 15.382 - 5.053 = 10.329~\text{ms}, \qquad
+  a = \frac{2d}{t_f^2} = \frac{2 \times 0.010~\text{m}}{(0.010329~\text{s})^2} = 187.5~\text{m/s}^2
+\]
+\[
+  v_i = a\, t_f = 187.5 \times 0.010329 = 1.94~\text{m/s}
+\]
+The kinetic energy at impact with a 30~g plunger is $\tfrac12 \times 0.030 \times 1.94^2 = 56$~mJ.
+
+\textbf{Uncertainty.} From strike to strike, the flight time varies by
+$\sqrt{0.27^2 + 0.15^2} = 0.31$~ms. Because $a \propto 1/t_f^2$ and $v \propto 1/t_f$, that is
+$\pm 6$\,\% on the acceleration and $\pm 3$\,\% on the speed. The means are much more precise
+(standard error 0.045~ms). The larger error is the constant-acceleration model. Solenoid force rises
+as the gap closes, so the real impact speed is probably higher. If the acceleration rose linearly
+with time, $v_i$ would be 1.5 times higher.
+
+\textbf{Short pulses (soft notes).} With a pulse of length $p$, the coil pushes for
+$t_p = p - t_d$. The plunger covers $s = \tfrac12 a t_p^2$ and then coasts at $v_1 = a\, t_p$ for the
+rest of the gap:
+\[
+  t_c = p + \frac{d - s}{v_1}
+\]
+For example, at $p = 10$~ms: $t_p = 4.947$~ms, $v_1 = 187.5 \times 0.004947 = 0.93$~m/s,
+$s = \tfrac12 \times 187.5 \times 0.004947^2 = 2.29$~mm, and
+$t_c = 10 + (10 - 2.29)~\text{mm} / 0.93~\text{m/s} = 18.3$~ms. The measured value is
+$18.2 \pm 0.5$~ms. Table~\ref{tab:B2} compares the model with all measurements.
+
+\begin{table}[H]
+  \centering
+  \caption{Pulse model against measurement (test unit)}
+  \label{tab:B2}
+  \small
+  \begin{tabular}{cccccc}
+    \toprule
+    \textbf{$p$ (ms)} & \textbf{$t_p$ (ms)} & \textbf{$v_1$ (m/s)} & \textbf{$s$ (mm)} & \textbf{$t_c$ model (ms)} & \textbf{$t_c$ measured (ms)}\\
+    \midrule
+    10 & 4.95 & 0.93 & 2.29 & 18.3 & $18.2 \pm 0.5$\\
+    12 & 6.95 & 1.30 & 4.52 & 16.2 & $15.9 \pm 0.5$\\
+    14 & 8.95 & 1.68 & 7.50 & 15.5 & $15.3 \pm 0.2$\\
+    $\ge 16$ & coil on through impact & 1.94 & 10 & 15.4 & $15.4 \pm 0.3$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The model is within 0.3~ms of every measurement.
+
+\textbf{Timing budget.} Command to contact is 15.3~ms to 18.2~ms. The I\textsuperscript{2}C write to
+the PCA9685 adds 0.56~ms (B.9). The spread between dynamic levels is $18.2 - 15.3 = 2.9$~ms. All of
+this is far below the 200~ms limit. The host also sends each strike early (13~ms to 262~ms,
+Section~\ref{sec:electrical}), so a known, repeatable delay does not shift the note.
+
+\textbf{On the final solenoids.} The timing on the final solenoids may differ from the test unit.
+Even if it doubled, it would stay far under the 200~ms limit, but the strike lead times of the host
+should be checked on them.
+
+\apphead{B.3 Power Budget and Supply Sizing}
+
+\textbf{Problem.} Size the 24~V supply. Check the 100~W peak-power constraint, the 120\,\% supply
+margin, and what happens if the firmware fails.
+
+\textbf{Coil current and power at 24~V.} For the 0.4~A coil, $I = 24~\text{V}/60~\Omega = 0.40$~A
+and $P = 24^2/60 = 9.6$~W. The coil resistance rises as it heats:
+\[
+  R = R_0 \left[1 + \alpha\,(T - 25~^\circ\text{C})\right], \qquad \alpha = 0.00393~\text{K}^{-1}~\text{(copper)}
+\]
+At a 65~$^\circ$C winding, $R = 60 \times (1 + 0.00393 \times 40) = 69.4~\Omega$, so $I = 0.35$~A and
+$P = 8.3$~W. A hot coil pulls a little less strongly. The cold value is the design case.
+
+\textbf{Sizing case:} 8 coils on (the supply and the driver boards are sized for eight; the
+software cap is two coils at once, configurable):
+\[
+  I = 8 \times 0.40 = 3.2~\text{A}, \qquad P = 8 \times 9.6 = 76.8~\text{W at the coils}
+\]
+From the wall, at about 86\,\% supply efficiency at 115~VAC (estimate; the datasheet gives 88\,\% at
+230~VAC \cite{lrs350}): $76.8 / 0.86 = 89$~W. Both values are under the 100~W constraint.
+
+\textbf{Supply size.} The supply must be rated at least 120\,\% of the worst load:
+$1.2 \times 76.8 = 92.2$~W. The Mean Well LRS-350-24 gives 350~W (14.6~A), 3.8 times that. It is
+much larger than needed. The team kept the large margin on purpose, so that it runs cool and the
+voltage does not sag when several coils switch on together.
+
+\textbf{Fault cases.} The supply can give 150\,\% for up to 1~s, and its overload protection trips
+at 110\,\% to 140\,\% (16~A to 20~A), then it restarts by itself (hiccup) \cite{lrs350}. Table~\ref{tab:B3} gives
+the load cases.
+
+\begin{table}[H]
+  \centering
+  \caption{24~V load cases}
+  \label{tab:B3}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm}cccL}
+    \toprule
+    \textbf{Case} & \textbf{Current} & \textbf{Coil power} & \textbf{From the wall} & \textbf{What happens}\\
+    \midrule
+    1 coil & 0.40~A & 9.6~W & 11~W & Normal\\
+    8 coils (sizing case) & 3.2~A & 76.8~W & 89~W & Normal, under 100~W\\
+    16 coils on one board (firmware fault) & 6.4~A & 154~W & 179~W & Inside the supply rating, but over the 100~W constraint\\
+    All 88 coils (firmware fault) & 35.2~A & 845~W & -- & Over the 16~A to 20~A trip: the supply hiccups and every coil drops\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+A total runaway is a safe failure, because the logic runs on a separate supply and stays up.
+
+\textbf{Why the capacitors cannot carry a chord.} The six boards have $6 \times 1000~\mu$F. Eight
+coils for a 20~ms strike would pull them down by
+$\Delta V = I t / C = 3.2 \times 0.020 / 0.006 = 10.7$~V. So the supply itself must deliver the strike
+current. It does, with a margin of 4.6 times (14.6~A / 3.2~A). The capacitors only handle the fast
+edges.
+
+\textbf{Supply loss and noise.} At 76.8~W out, the supply loses
+$76.8 \times (1/0.86 - 1) = 12.5$~W. That only lasts as long as the strike. The supply fan turns on
+at 50~$^\circ$C inside, so with normal playing it should stay off (Section~\ref{sec:heat-noise}).
+
+\textbf{AC side.} The datasheet gives 6.8~A at full load at 115~VAC \cite{lrs350}. Scaled to 76.8~W:
+$6.8 \times 76.8 / 350.4 = 1.5$~A from the wall. That is well within a standard power bar.
+
+\textbf{Energy per strike and average power.} A 20~ms strike uses $9.6 \times 0.020 = 0.19$~J, and
+the longest 80~ms strike uses 0.77~J. Busy playing at 8 notes per second with 40~ms pulses averages
+$8 \times 9.6 \times 0.040 = 3.1$~W. That is well under the 20~W average that the thermal limiter
+allows (B.10).
+
+\textbf{5~V logic.} Each board draws about 15~mA at 5~V (PCA9685 10~mA maximum, 5~V LED 3~mA,
+pull-ups). Six boards draw about 90~mA, about 0.1~A with the Nano (estimate). The USB port of the
+host allows 0.5~A (USB~2.0). The 0.1~A load still passes.
+
+\apphead{B.4 24~V Distribution and Fuses}
+
+\textbf{Problem.} Get the current to six boards with a small voltage drop, and protect the wiring.
+
+\textbf{Layout.} A short 14~AWG trunk runs from the supply to a fused distribution block near the
+middle of the keybed. From there, one 16~AWG pair goes to each board. The longest run is 0.8~m.
+
+Figure~\ref{fig:electrical-system} shows the layout: the 14~AWG trunk, the fused distribution block
+and one 16~AWG pair for each board.
+
+\textbf{Voltage drop}, worst case: all 8 allowed coils on one board (3.2~A).
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item 16~AWG copper is 13.17~m$\Omega$/m. The loop is $2 \times 0.8~\text{m} = 1.6$~m, so
+        21~m$\Omega$.
+  \item Two fuses about 17~m$\Omega$, connectors and trunk about 6~m$\Omega$ (estimates).
+  \item Loop total: 44~m$\Omega$.
+\end{itemize}
+\[
+  \Delta V = 3.2~\text{A} \times 0.044~\Omega = 0.14~\text{V}, \qquad P = 3.2^2 \times 0.044 = 0.45~\text{W}
+\]
+The coil sees 23.86~V. Force scales with $V^2$, so it drops by 1.2\,\%. That is small compared with
+the spread from strike to strike.
+
+\textbf{Board fuse.} F1 is 10~A. The most that one board carries in normal use is 3.2~A (8 coils). A
+fuse should be at least 1.25 times the normal maximum: $1.25 \times 3.2 = 4$~A. So a 5~A fuse would
+run at 64\,\% and a 10~A fuse at 32\,\%.
+
+A 5~A fuse is the better choice for two reasons. It blows if a firmware fault turns on all 16 coils
+of one board (6.4~A). It also makes the reverse-polarity protection work better (B.7): the supply can
+push 16~A to 20~A into a short, which is 3 to 4 times a 5~A fuse but only 1.6 to 2 times a 10~A fuse.
+A 5~A blade fits the same holder. Rev~C2 uses 10~A. A 5~A fuse is recommended for the next revision,
+because it blows on a 16-coil firmware fault and clears a reverse connection faster.
+
+\apphead{B.5 MOSFET Selection and Gate Drive}
+
+\textbf{Problem.} Pick a low-side switch for each coil that the PCA9685 can drive directly from
+5~V, that survives the turn-off spike, and that needs no heatsink.
+
+\reportfigureS[0.8\linewidth]{A08_board_block_diagram.png}{Driver board (PCB3) block diagram}{Driver board (PCB3) block diagram: signal and power flow. Dashed blocks are off the board}{fig:B8}
+
+\reportfigureS[0.7\linewidth]{A09_output_channel.png}{One of the 16 output channels of the driver board}{One of the 16 output channels: gate drive (220~$\Omega$ series, 10~k$\Omega$ pull-down), low-side MOSFET and the fast-decay clamp (B360 + 24~V Zener diode)}{fig:B9}
+
+\textbf{Requirements.}
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item $V_{DS}$ rating at least 2 times the clamp peak of 48.5~V (B.6), so 100~V.
+  \item Logic level: $R_{DS(on)}$ specified at $V_{GS} = 5$~V.
+  \item Current rating far above 0.4~A, in a package that sheds heat into the board.
+\end{itemize}
+The IRL540NS meets all of these: 100~V, 36~A, $R_{DS(on)} = 53$~m$\Omega$ maximum at
+$V_{GS} = 5$~V, D2PAK. Its total gate charge is 74~nC maximum.
+
+\textbf{Gate voltage.} The PCA9685 output (5~V) drives the gate through $R_g = 220~\Omega$. A
+10~k$\Omega$ pull-down holds the gate off when the PCA9685 is unpowered:
+\[
+  V_{GS} = 5 \times \frac{10}{10 + 0.22} = 4.89~\text{V}
+\]
+LTspice gives 4.87~V. That is within 0.13~V of the 5~V at which the datasheet gives $R_{DS(on)}$.
+
+\textbf{PCA9685 pin current.} At turn-off the gate discharges through $R_g$ into the pin. The peak is
+$5~\text{V} / 220~\Omega = 22.7$~mA, under the 25~mA sink rating (10\,\% margin). At turn-on the pin
+sources up to 10~mA, so the gate charges within $Q_g / I = 74~\text{nC} / 10~\text{mA} = 7.4~\mu$s at
+worst. LTspice shows the drain switching in 0.75~$\mu$s (turn-on) and 1.04~$\mu$s (turn-off). The
+pull-down costs $5^2 / 10~\text{k}\Omega = 2.5$~mW while on.
+
+\textbf{Losses.}
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item Conduction: $P = I^2 R_{DS(on)} = 0.4^2 \times 0.053 = 8.5$~mW. $R_{DS(on)}$ is about 1.5
+        times higher when hot, so 12.7~mW.
+  \item Switching, only if 1~kHz PWM is used:
+        $P = \tfrac12 I f (V_\text{on} t_\text{on} + V_\text{off} t_\text{off}) =
+        \tfrac12 \times 0.4 \times 1000 \times (24 \times 0.75~\mu\text{s} + 48.5 \times 1.04~\mu\text{s}) = 14$~mW.
+        The firmware uses full-power pulses, so this is normally zero.
+  \item Junction rise at an estimated 60~K/W on the board copper:
+        $(12.7 + 14)~\text{mW} \times 60~\text{K/W} = 1.6$~K at most.
+\end{itemize}
+No heatsink is needed.
+
+\textbf{Voltage margin.} 48.5~V peak against 100~V is 2.1 times. If the supply were trimmed to its
+28.8~V maximum, the peak would be 53.3~V, still 1.9 times.
+
+\apphead{B.6 Turn-off Clamp}
+
+\textbf{Problem.} The current of a coil cannot stop instantly. When the MOSFET turns off, the energy
+stored in the coil, $\tfrac12 L I^2$, must go somewhere, or the drain voltage spikes far past 100~V.
+The clamp also sets how fast the current decays, which sets how fast the key releases for a repeated
+note.
+
+\textbf{Options.} A plain diode across the coil clamps the coil at $-0.5$~V. That is safe, but the
+current decays slowly. A Schottky diode in series with a 24~V Zener diode clamps it at $-24.5$~V, so
+the current falls much faster. The cost is a higher drain voltage and some heat in the Zener diode.
+
+\textbf{Current after turn-off.} With the coil held at $-V_c$, and $\tau = L/R$:
+\[
+  i(t) = \left(I_0 + \frac{V_c}{R}\right) e^{-t/\tau} - \frac{V_c}{R}
+\]
+\[
+  t_{30} = \tau \ln\frac{I_0 R + V_c}{0.3\, I_0 R + V_c} \quad \text{(time to fall to 30\,\%)}, \qquad
+  t_0 = \tau \ln\left(1 + \frac{I_0 R}{V_c}\right) \quad \text{(time to reach zero)}
+\]
+For this coil, $I_0 R = 24$~V. Table~\ref{tab:B4} compares the two clamps.
+
+\begin{table}[H]
+  \centering
+  \caption{Diode clamp against Zener clamp}
+  \label{tab:B4}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Clamp} & \textbf{$V_c$} & \textbf{Time to 30\,\%} & \textbf{Time to zero} & \textbf{Peak $V_{DS}$}\\
+    \midrule
+    Diode only (B360) & 0.5~V & $\ln(24.5/7.7) = 1.16\,\tau$ & $\ln 49 = 3.89\,\tau$ & 24.5~V\\
+    B360 + 24~V Zener (as built) & 24.5~V & $\ln(48.5/31.7) = 0.43\,\tau$ & $\ln 1.98 = 0.68\,\tau$ & 48.5~V\\
+    \midrule
+    Zener is faster by & & 2.7 times & 5.7 times & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Peak drain voltage.} $V_{DS} = 24~\text{V (supply)} + 24~\text{V (Zener)} + 0.5~\text{V
+(Schottky)} = 48.5$~V. LTspice gives 48.6~V. The Zener diode is $\pm 5$\,\%, so the worst case is
+$24 + 25.2 + 0.5 = 49.7$~V. At the 28.8~V trim maximum it is 53.3~V. All are under the 100~V of the
+IRL540NS. The B360 sees at most 28.8~V in reverse when the MOSFET is on, against its 60~V rating.
+
+\textbf{Inductance and timing.} $L$ has not been measured. The team uses 71~mH as an estimate, so
+$\tau = 71~\text{mH} / 60~\Omega = 1.2$~ms. With the Zener diode, the current reaches zero 0.8~ms
+after turn-off. With a diode alone, it would take 4.6~ms.
+
+\reportfigureS[0.7\linewidth]{A11_clamp_release_current.png}{Coil current after turn-off, diode against Zener clamp}{Coil current after turn-off for the 0.4~A coil, diode clamp against Zener clamp, from the equations above. $L = 71$~mH is an estimate; the time axis scales with $L$}{fig:B10}
+
+\textbf{Zener energy and heat.} Integrating $V_Z \times i(t)$ until the current reaches zero:
+\[
+  E_Z = V_Z\, \tau \left[I_0 - \frac{V_c}{R} \ln\left(1 + \frac{I_0 R}{V_c}\right)\right]
+\]
+With $I_0 = 0.4$~A, $R = 60~\Omega$ and $V_c = 24.5$~V:
+$E_Z = 24 \times (L/60) \times [0.4 - 0.408 \times 0.683] = 0.048~\text{J/H} \times L$. For
+comparison, the stored energy is $\tfrac12 I_0^2 L = 0.08~\text{J/H} \times L$. The rest is lost in
+the coil resistance and the Schottky diode. At $L = 71$~mH, the Zener diode takes 3.4~mJ for each
+release. At 10 strikes per second that is 34~mW, a rise of about 2.4~K at an estimated 70~K/W.
+
+\textbf{Why the firmware does not hold with PWM.} With a fast-decay clamp, the coil discharges
+against 24.5~V in every PWM off-time. The average current is about $(48.5 D - 24.5)/R$, close to zero
+below 50\,\% duty. Holding a current $I$ needs $D = (R I + 24.5)/48.5$, and the Zener diode takes
+$P_Z \approx V_Z\, I\, (1 - D)$. For the 0.4~A coil, the worst case is at $I = 0.2$~A: $D = 75$\,\%,
+$P_Z = 24 \times 0.2 \times 0.25 = 1.2$~W. That gives a junction near
+$40 + 70 \times 1.2 = 123~^\circ$C (estimated 70~K/W, 40~$^\circ$C air), close to the
+150~$^\circ$C limit. So the firmware gives each note one full-power pulse of 10~ms to 80~ms and then
+releases it. While the MOSFET is fully on, the Zener diode carries no current.
+
+\textbf{Note on the 30~V constraint.} For less than a millisecond at each release, the drain side of
+the coil is at 48.5~V. This is inside the board and on the insulated coil wire. The supply rail
+itself stays at 24~V.
+
+\apphead{B.7 Input Protection and Small Parts}
+
+\textbf{Problem.} Protect the board from supply surges and a reversed supply, and check the small
+parts against their ratings.
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{TVS (1.5SMC33A).} Stand-off voltage 28.2~V, above the 24.24~V maximum of the supply
+        (24~V $\pm$ 1\,\%), so it stays off in normal use. Keep the supply trim at 24.0~V: at the
+        28.8~V maximum trim the TVS would start to leak. It clamps a surge at 45.7~V (33~A), under
+        the 100~V MOSFETs.
+  \item \textbf{Reverse polarity.} If the supply is connected backwards, the TVS conducts forward
+        and blows F1. This needs the supply to push well above the fuse rating. With 16~A to 20~A
+        available, a 5~A fuse clears faster than a 10~A fuse. Rev~C2 uses 10~A. A 5~A fuse is recommended
+        for the next revision (B.4).
+  \item \textbf{C1 (1000~$\mu$F, 50~V).} Runs at $24/50 = 48$\,\% of its rating, 58\,\% at 28.8~V.
+  \item \textbf{24~V LED resistor (R7, 10~k$\Omega$, 0805).} $I = (24 - 2) / 10~\text{k}\Omega =
+        2.2$~mA, $P = 22^2 / 10~\text{k}\Omega = 48$~mW, 39\,\% of 0.125~W. It was raised from
+        4.7~k$\Omega$ to get there.
+  \item \textbf{5~V LED resistor (R8, 1~k$\Omega$).} $I = (5 - 2)/1~\text{k}\Omega = 3$~mA,
+        $P = 9$~mW.
+  \item \textbf{Outputs off at power-up.} R3 (10~k$\Omega$) pulls the output-enable pin of the
+        PCA9685 high. All outputs stay off until the Nano sets up the chip and pulls it low. The 16
+        gate pull-downs keep every MOSFET off if the PCA9685 loses power.
+\end{itemize}
+
+\apphead{B.8 PCB Copper: Track Width, Vias and Clearance}
+
+\textbf{Problem.} Size the copper so that no track heats up by more than 10~$^\circ$C, and space
+the high-voltage nodes far enough apart.
+
+\reportfigure[0.75\linewidth]{A13_pcb3_render_layers.png}{PCB3 rev C2, 140.6~mm $\times$ 84~mm, 4 layers: 3D render}{fig:B11}
+
+\reportfigure[0.75\linewidth]{13_pcb3_render_layers2.png}{PCB3 rev C2, 140.6~mm $\times$ 84~mm, 4 layers: copper layers}{fig:B11b}
+
+\textbf{Track width} (IPC-2221 \cite{ipc2221}, outer layer, 1~oz = 1.378~mil thick, 10~$^\circ$C rise):
+\[
+  I = k\, \Delta T^{0.44} A^{0.725}, \quad k = 0.048, \quad
+  A = \left[\frac{I}{0.048 \times 10^{0.44}}\right]^{1/0.725}~\text{mil}^2, \quad
+  \text{width} = \frac{A}{1.378~\text{mil}}
+\]
+For example, the drain track at 0.4~A: $A = (0.40/0.132)^{1.379} = 4.6~\text{mil}^2$, width
+$= 4.6/1.378 = 3.3~\text{mil} = 0.09$~mm. Every track on PCB3 is several times wider than it needs to
+be (Table~\ref{tab:B5}).
+
+\begin{table}[H]
+  \centering
+  \caption{Copper against IPC-2221}
+  \label{tab:B5}
+  \small
+  \begin{tabularx}{\linewidth}{Lccc}
+    \toprule
+    \textbf{Path} & \textbf{Current} & \textbf{Width needed} & \textbf{Width on PCB3}\\
+    \midrule
+    Drain (MOSFET to Schottky and connector) & 0.40~A & 0.09~mm & 1.00~mm\\
+    Clamp (Schottky to Zener) & 0.40~A & 0.09~mm & 0.80~mm\\
+    Source to ground & 0.40~A & 0.09~mm & 0.40~mm, plus 2 vias\\
+    24~V input, J1 to fuse & 3.2~A & 1.5~mm & 6.4~mm on two layers, about 12~A\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Vias.} A 0.4~mm via carries about 0.87~A (IPC-2221 internal, 18~$\mu$m plating assumed).
+Each MOSFET source has 2 vias to ground, 1.74~A against 0.4~A.
+
+\textbf{Clearance} (IPC-2221 Table~6-1). The drain and clamp nodes reach 53~V at the 28.8~V trim.
+Exposed pads at 51~V to 100~V need 0.5~mm to ground and logic. Nodes within 30~V of each other need
+0.25~mm. A custom KiCad design-rule check found 0 violations.
+
+\thispagestyle{plain}
+\reportfigure[0.9\linewidth]{A14_pcb3_schematic.png}{Full PCB3 schematic (rev C2)}{fig:B12}
+
+\apphead{B.9 I\textsuperscript{2}C Bus}
+
+\textbf{Problem.} Run six boards on one I\textsuperscript{2}C bus from the Nano. Each needs its own
+address, the bus must stay inside the I\textsuperscript{2}C limits, and updates must be fast enough
+for chords.
+
+\textbf{Addresses.} The PCA9685 address is 0x40 + (A2 A1 A0). A2 to A0 have 10~k$\Omega$
+pull-downs, and a solder jumper to 5~V sets each bit to 1. Six boards use 0x40 to 0x45. A circuit
+simulation of all 8 settings put every pin at least 1.34~V from its switching threshold.
+
+\textbf{Pull-ups.} Each board has 4.7~k$\Omega$ pull-ups on SDA and SCL. Fitted boards add in
+parallel. Standard mode (100~kHz) sets three limits \cite{nxpi2c}:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item sink current at most 3~mA: $R \ge (5.0 - 0.4)~\text{V} / 3~\text{mA} = 1.53~\text{k}\Omega$;
+  \item rise time at most 1000~ns: $t_r = 0.8473 \times R \times C_\text{bus}$;
+  \item bus capacitance at most 400~pF.
+\end{itemize}
+The bus capacitance is an estimate: 10~pF for the Nano plus 60~pF for each board (pin plus about
+0.5~m of cable), so $10 + 6 \times 60 = 370$~pF. Table~\ref{tab:B6} compares the options.
+
+\begin{table}[H]
+  \centering
+  \caption{Where to fit the pull-ups (six boards, 370~pF)}
+  \label{tab:B6}
+  \small
+  \begin{tabular}{lcccl}
+    \toprule
+    \textbf{Pull-ups fitted on} & \textbf{Total $R$} & \textbf{Sink current} & \textbf{Rise time} & \textbf{Result}\\
+    \midrule
+    All six boards & 783~$\Omega$ & 5.9~mA & 246~ns & Fails: over 3~mA\\
+    Two boards & 2.35~k$\Omega$ & 2.0~mA & 737~ns & Passes both\\
+    One board & 4.7~k$\Omega$ & 1.0~mA & 1473~ns & Fails: too slow\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Fit the pull-ups on exactly two boards and leave them off the other four.
+
+\reportfigureS[0.7\linewidth]{A15_i2c_pullups.png}{I\textsuperscript{2}C pull-up options for six boards}{I\textsuperscript{2}C pull-up options for six boards (370~pF estimated). Only pull-ups on two boards pass both limits}{fig:B13}
+
+\textbf{Update time.} One channel update is a start bit, 6 bytes (address, register, 4 data bytes)
+at 9 bits each, and a stop bit: 56 bit times, or 0.56~ms at 100~kHz. An 8-note chord goes out over
+$8 \times 0.56 = 4.5$~ms. Fast mode (400~kHz) would cut that to 1.1~ms, but it needs a 300~ns rise
+time, and 737~ns fails that. So the bus stays at 100~kHz.
+
+\apphead{B.10 Thermal Model and Limiter}
+
+\textbf{Problem.} The piano must stay under 45~$^\circ$C, and the coil winding under its
+100~$^\circ$C limit. How long can keys be held, and what rule keeps the solenoids safe?
+
+\textbf{Model.} The solenoids mount on the laser-cut acrylic board of Appendix~D, 450~mm
+$\times$ 167~mm $\times$ 5~mm. One board carries 30 solenoids in two staggered rows at the key pitch
+of about 14~mm, at the hole positions of the drawing. The worst case is 8 adjacent keys in the
+middle of the board. Each powered solenoid has three lumped nodes: winding $w$, plunger $p$ and
+frame $f$. The acrylic board is a 2-D grid of 5~mm cells (90 $\times$ 33). The model steps every
+0.05~s. The Python script is thermal\_model\_acrylic.py.
+\begin{align*}
+  \text{Winding:}\quad & C_w \frac{dT_w}{dt} = P(T_w) - \frac{T_w - T_f}{R_{wf}} - \frac{T_w - T_p}{R_{wp}}\\
+  \text{Plunger:}\quad & C_p \frac{dT_p}{dt} = \frac{T_w - T_p}{R_{wp}} - \frac{T_p - T_f}{R_{pf}} - \frac{T_p - T_a}{R_{pa}}\\
+  \text{Frame:}\quad & C_f \frac{dT_f}{dt} = \frac{T_w - T_f}{R_{wf}} + \frac{T_p - T_f}{R_{pf}} - \frac{T_f - T_\text{board}}{R_{fs}} - \frac{T_f - T_a}{R_\text{body}}\\
+  \text{Coil power:}\quad & P(T_w) = \frac{V^2}{R_0 \left[1 + \alpha (T_w - 25~^\circ\text{C})\right]}\\
+  \text{Board cell:}\quad & \rho c t \frac{dT}{dt} = k t \nabla^2 T + q_\text{in} - 2h (T - T_a)
+\end{align*}
+The model runs two cases. Case~(a) is the acrylic board alone, with no heat path to the rail. It is
+conservative, and it gives the design numbers and the limiter. Case~(b) adds a conductive path to
+the aluminum rail along one long edge. It is a sensitivity result only.
+
+\begin{table}[H]
+  \centering
+  \caption{Thermal model inputs}
+  \label{tab:B7}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.2cm}L}
+    \toprule
+    \textbf{Input} & \textbf{Value} & \textbf{Source}\\
+    \midrule
+    Supply $V$, coil $R_0$, $\alpha$ & 24~V, 60~$\Omega$, 0.00393~K$^{-1}$ (copper) & Datasheet\\
+    Heat capacity: winding, plunger, frame & 10.7, 11.5, 20.7~J/K & Estimate (25~g steel plunger, 45~g frame)\\
+    Winding to frame $R_{wf}$ & 5~K/W (range 3 to 8) & Estimate, to be measured\\
+    Winding to plunger $R_{wp}$ & 20~K/W & Estimate, to be measured\\
+    Plunger to frame $R_{pf}$ & 15~K/W & Estimate, to be measured\\
+    Push rod to air $R_{pa}$ & 100~K/W & Estimate\\
+    Frame to board $R_{fs}$ & $1/(1000~\text{W/m}^2\text{K} \times 20 \times 39~\text{mm}^2) = 1.28$~K/W & Estimate (dry joint)\\
+    Frame to air $R_\text{body}$ & $1/(9~\text{W/m}^2\text{K} \times 3850~\text{mm}^2) = 28.9$~K/W & Estimate\\
+    Board & Acrylic (PMMA), 450~mm $\times$ 167~mm $\times$ 5~mm, $k = 0.19$~W/mK, $\rho = 1190$~kg/m\textsuperscript{3}, $c = 1470$~J/kgK & Typical values (material), drawing DAVID-001 (size)\\
+    Board to air $h$ & $4.0 + 0.6$ (radiation) $= 4.6$~W/m\textsuperscript{2}K for each face & Estimate\\
+    Rail path, case~(b) only & 500~W/m\textsuperscript{2}K over a 20~mm strip along one long edge, rail at air temperature & Assumption\\
+    Room air $T_a$ & 25~$^\circ$C (30~$^\circ$C for the limiter) & Team decision\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Hand check.} If no heat left the solenoid, its total heat capacity would be
+$10.7 + 11.5 + 20.7 = 42.9$~J/K. At 9.6~W it would warm at $9.6/42.9 = 0.22$~K/s and gain 20~K (25 to
+45~$^\circ$C) in 89~s. The model gives 3.0 minutes (179~s) for one solenoid on the acrylic board,
+because the frame loses heat to the air through its body and some goes into the board. The model is
+always slower than the no-loss case, as it should be. Eight adjacent solenoids also take 179~s,
+because the acrylic does not carry heat between them.
+
+\reportfigureS[0.75\linewidth]{A16_thermal_hold_acrylic.png}{8 adjacent keys held for 2 minutes, acrylic board}{8 adjacent keys held for 2 minutes at 24~V (shaded), 25~$^\circ$C room, 0.4~A coil, acrylic board. The winding and the plunger stay under both limits}{fig:B14}
+
+\reportfigureS[0.85\linewidth]{A17_board_temperature_map_acrylic.png}{Acrylic board temperature after the 2-minute hold}{Acrylic board temperature at the end of the 2-minute hold of 8 adjacent keys (cyan outlines), 0.4~A coil, 25~$^\circ$C room. The acrylic does not spread the heat: only the board under the powered solenoids warms}{fig:B15}
+
+\textbf{Results, 2-minute hold (air at 25~$^\circ$C).} In case~(a), the plunger peaks at 42~$^\circ$C and
+the winding at 66~$^\circ$C. The plunger reaches 45~$^\circ$C after 3.0~min and the winding reaches
+100~$^\circ$C after 7.0~min. This passes, but the margin at the plunger is only 3~K. In case~(b), the
+results are the same to within 0.1~K, because the solenoid rows are more than 30~mm from the rail edge
+and acrylic conducts heat poorly. A thermal path to the rail alone does not help. An aluminum
+heat-spreader strip under each row of solenoids is the better fix.
+
+\textbf{Single strikes do not matter.} One 20~ms strike puts 0.19~J into the winding:
+$0.19/10.7 = 0.018$~K. Only long holds and many keys at once heat the piano.
+
+\textbf{Thermal protection.} The current firmware has a 5~s hard limit for each output and does not
+hold notes. The per-key budget limiter below is the design for when held notes are enabled.
+
+\textbf{Limiter constants for the 0.4~A coil (acrylic board, case~(a)).}
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item $T_\text{MAX}$ (longest hold for each key) = 80\,\% of the shortest time to a limit (8
+        adjacent keys, 30~$^\circ$C air): $0.8 \times 143$~s (plunger, 2.4~min) = 115~s, rounded
+        down to 110~s. The plunger keeps heating after the coil turns off, and a
+        110~s hold peaks at 45.2~$^\circ$C, so the team lowered $T_\text{MAX}$ to 105~s.
+  \item $T_\text{RESUME} = T_\text{MAX}/2 = 52.5$~s. A key that used up its budget can play again
+        once it has 52.5~s back.
+  \item $R_\text{RECOVER}$ = 0.08~s of budget back for each second off. A key cycling at its limit
+        is on $r/(1 + r) = 0.08/1.08 = 7.4$\,\% of the time, and it stays under 45~$^\circ$C at the
+        plunger in steady state. The refill from 0~s to 52.5~s takes $52.5/0.08 = 656$~s = 10.9~min.
+  \item Whole piano: $N_\text{AVG} = 20~\text{W} / 9.6~\text{W} = 2.08$ coils on average.
+        $S_\text{MAX} = 8 \times 105~\text{s} = 840$ coil-seconds.
+  \item $N_\text{MAX}$ = 8 coils on at once. The software cap is two coils at once (configurable).
+        The 24~V supply and the driver boards are sized for eight.
+\end{itemize}
+
+\textbf{Results, limiter.} With the limiter, two hours of play with 8 adjacent keys asked to stay on
+peaked at 44.5~$^\circ$C (plunger) and 68~$^\circ$C (winding). A typical piece (4 notes per second,
+some held notes) got 100\,\% of its requested on-time (Section~\ref{sec:heat-noise}). This used an
+assumed mix of 85\,\% short notes (0.15~s) and 15\,\% held notes (1~s), so it is an estimate. Without
+the limiter, the same 8 keys bring the plunger to 126~$^\circ$C after 30 minutes.
+
+\textbf{Sensitivity.} If heat flows into the plunger twice as easily as estimated
+($R_{wp} = 10$~K/W), the plunger peaks at 47.0~$^\circ$C with these constants, which fails the
+limit. Cutting all the constants by 25\,\% ($T_\text{MAX}$ = 79~s, $R_\text{RECOVER}$ = 0.06) gives
+43.1~$^\circ$C and passes. The thermocouple test on the acrylic board will show which case applies.
+
+\reportfigureS[0.75\linewidth]{A18_thermal_limiter_acrylic.png}{The thermal limiter at work, 8 adjacent keys}{The limiter at work: 8 adjacent keys asked to stay on for an hour, 30~$^\circ$C air, 0.4~A coil with its limiter ($T_\text{MAX}$ = 105~s, $R_\text{RECOVER}$ = 0.08). Red is the winding; the dashed line is 45~$^\circ$C}{fig:B16}
+
+\apphead{B.11 Driver Board against Off-the-Shelf Modules}
+
+\textbf{Problem.} Build a custom driver board, or wire a PCA9685 breakout to one MOSFET module for
+each key? Compare the wiring and the cost for one 16-key group.
+
+\textbf{Wiring.} With modules, each key needs a PWM pair, a 24~V pair and the coil leads into the
+module, plus the breakout and power wiring: 103 wires with 206 hand-made wire ends. PCB3 needs 39
+wires with 46 ends. That is 62\,\% fewer wires and 78\,\% fewer wire ends. The counts scale the same
+way to 88 keys (570 against 218 wires).
+
+\textbf{Cost of the electrical parts, 16 keys} (CAD, prices from December~7, 2026):
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item Modules: 79.23~CAD (Adafruit PCA9685 breakout at 14.95~USD, 16 dual-D4184 modules at an
+        estimated 2.00~CAD each, flyback diodes, standoffs, wire).
+  \item PCB3: 64.43~CAD (parts, plus a tenth of a 10-board PCB order).
+  \item Saving: $(79.23 - 64.43)/79.23 = 18.7$\,\%. For the whole piano, that is 475~CAD against
+        387~CAD.
+\end{itemize}
+
+\textbf{Result.} PCB3 cuts the hand-made wire ends by about 78\,\% and the cost of the electrical
+parts by about 20\,\%. The cost result depends mostly on the module price, which is an estimate.
+PCB3 costs the same as modules at a module price of 1.07~CAD. It would be 25\,\% less expensive only
+if a module cost 2.42~CAD or more.
+

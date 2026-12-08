@@ -1,0 +1,238 @@
+% =====================================================================
+\section{Alternate Solutions and Design Selection}
+
+\subsection{Actuation Options}
+\label{sec:actuation-options}
+
+The team considered four concepts that physically play an upright piano's keys. Concepts 1 and 2 are internal: the actuators are inside the piano case. Concepts 3 and 4 are external: the actuators press the keys from above, as a human player does.
+
+Concept 1, as shown in Figure~\ref{fig:concept1}, puts one solenoid under each key, inside the piano. The solenoid pushes the key tail up, lowering the front of the key in the same motion as a human key press. Player pianos already use solenoids under the keys of acoustic pianos \cite{us7238868}. Because the mechanism is fully internal, the student plays the piano with no added friction. The keys move visibly during playback, which helps the student memorize and visualize a passage. With one solenoid for each of the 88 keys, the system can play any piece, including pieces that two human hands cannot play. The main disadvantage is the number of solenoids needed. A full piano needs 88 solenoids, each capable of supplying enough force.
+
+\reportfigure{concept1.png}{Concept 1: solenoid on the key tail}{fig:concept1}
+
+Concept 2, as shown in Figure~\ref{fig:concept2}, also uses one internal solenoid for each key,
+but the solenoid pushes the wippen directly. In an upright action, the key lifts the wippen and
+the wippen drives the hammer to the string, so Concept 2 skips the key and acts on the wippen
+only. Because the solenoid does not have to lift the mass of the key or overcome the friction
+at the balance rail and front rail pins, it needs less force. Thus the solenoids can be smaller,
+less expensive and quieter than in Concept 1, and the system can still play any piece. But this
+design has two important disadvantages. First, the keys do not move during playback: the student
+hears each note, but must find the keys alone. The need statement asks for guidance that shows
+the student how a piece is played, so the visible key motion of Concept 1 is the physical
+demonstration that makes a retrofit better than an app. Without it, Concept 2 gives little more
+than an audio recording. Second, Concept 2 is more difficult to install. The wippen is deep
+inside the action, between the key and the hammer, and its position changes from one piano model
+to another. Concept 1 acts on the key tail, which is easier to reach and gives a more consistent
+mounting position.
+
+\reportfigure{concept2.png}{Concept 2: solenoid on the wippen}{fig:concept2}
+
+Concept 3, as shown in Figure~\ref{fig:concept3}, is a gantry that moves left and right above the
+keyboard. Its actuators press the keys from above, as a human hand does. This concept can show
+the student the exact fingering for a passage. But the mechanism is very difficult to make. The
+student must move the gantry away from the keyboard before each practice session. Also, the
+gantry can reach only a small range of keys at one time, so it cannot play all pieces.
+
+\reportfigure{concept3.png}{Concept 3: gantry with fingers above the keyboard}{fig:concept3}
+
+Concept 4, as shown in Figure~\ref{fig:concept4}, is a frame in front of the piano that holds
+one plunger above each key. The frame is modular,
+so the user can move it from one piano to another, and it can play any piece because each key
+has its own plunger. But the frame is large and difficult to make. Also, the student cannot play
+the piano while the frame is on the keyboard.
+
+\reportfigure{concept4.png}{Concept 4: plunger frame in front of the piano}{fig:concept4}
+
+\subsection{Selection of Actuation Mechanism}
+\label{sec:actuation-selection}
+
+The team used a weighted decision matrix to select one of the four actuation concepts in
+Section~\ref{sec:actuation-options}. The team chose five criteria and weights for this decision,
+based on the objectives and constraints in Sections~\ref{sec:objectives} and~\ref{sec:constraints}:
+student playability (40\,\%), cost (20\,\%), design for assembly
+(20\,\%), reliability (10\,\%) and actuation strength (10\,\%). Student playability has the
+highest weight, because the retrofit must not change how the student normally practises. Each
+weight links to the criteria in Section~\ref{sec:criteria}. Student playability is the space under
+the piano and the piano key resistance. Cost is the cost criterion. Design for assembly sets the
+mounting effort, which the invasiveness and scalability criteria describe. Reliability supports
+the objective of repeatable playback timing. Actuation strength is the volume criterion for the
+strike dynamics objective. Each
+concept received a score from 1 to 100 for each criterion, against the scale in
+Table~\ref{tab:scoring-scale}. Table~\ref{tab:decision-matrix} gives the scores and the weighted
+totals. The weighted total is the sum, over the five criteria, of the weight multiplied by the
+score.
+
+\begin{table}[H]
+  \centering
+  \caption{Scoring scale for the actuation concepts}
+  \label{tab:scoring-scale}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}LLL}
+    \toprule
+    \textbf{Criterion} & \textbf{1 (Poor)} & \textbf{50 (Acceptable)} & \textbf{100 (Excellent)}\\
+    \midrule
+    Student playability & Student must move the machine before each practice & Student must set up and remove the machine once each week & Student never has to set up the machine\\
+    Cost & Costs the same as a teacher & Costs slightly less than a teacher & Costs much less than a teacher\\
+    Design for assembly & Needs complex, custom work & Needs a moderate amount of work & Needs minimal work\\
+    Reliability & Needs maintenance many times during its service life & Needs maintenance one time during its service life & No electromechanical failure during its service life\\
+    Actuation strength & Plays at one strength only & Plays loud and quiet notes & Plays with full dynamic range\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Weighted decision matrix for the actuation mechanism}
+  \label{tab:decision-matrix}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}cCCCC}
+    \toprule
+    \textbf{Criterion} & \textbf{Weight} & \textbf{Concept 1: Key-tail solenoid} & \textbf{Concept 2: Wippen solenoid} & \textbf{Concept 3: Gantry fingers} & \textbf{Concept 4: Plunger frame}\\
+    \midrule
+    Student playability & 40 & 100 & 100 & 30 & 1\\
+    Cost & 20 & 60 & 65 & 90 & 50\\
+    Design for assembly & 20 & 40 & 20 & 70 & 80\\
+    Reliability & 10 & 90 & 90 & 50 & 90\\
+    Actuation strength & 10 & 70 & 60 & 80 & 80\\
+    \midrule
+    \textbf{Weighted total} & & \textbf{7,600} & \textbf{7,200} & \textbf{5,700} & \textbf{4,340}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The two internal concepts received the full score for student playability, because the student
+never has to set up or remove equipment. Concept 3 received 30, because the student must move
+the gantry away before each practice. Concept 4 received 1, the lowest score on the scale, because the frame covers the
+keyboard. For cost, Concept 3 scored highest (90), because one gantry with a few actuators
+replaces one actuator for each key. Concept 2 scored 65 and Concept 1 scored 60, because the
+wippen needs a smaller solenoid than the key tail. Concept 4 scored 50, because the large frame
+and the 88 plungers add cost.
+
+The external concepts scored highest for design for assembly (80 and 70), because they sit on
+or in front of the piano. Concept 1 scored 40, because each solenoid must be aligned under a key
+tail inside the piano. Concept 2 scored 20, because each actuator must reach the wippen inside
+the action, and this position changes from one piano model to another. For reliability,
+Concepts 1, 2 and 4 each scored 90: each uses one fixed actuator for each key and has no large
+moving structure. Concept 3 scored 50, because its gantry travels the full keyboard and has more
+parts that wear. For actuation strength, Concepts 3 and 4 scored 80, because they press the key
+tops as a human finger does. Concept 1 scored 70 and Concept 2 scored 60, because the smaller
+wippen solenoid gives less margin for loud notes.
+
+Concept 1 has the highest weighted total (7,600), followed by Concept 2 (7,200), Concept 3
+(5,700) and Concept 4 (4,340). The two external concepts lose mainly on student playability, the
+criterion with the highest weight. The 400-point lead of Concept 1 over Concept 2 comes from three
+criteria. Design for assembly adds 400 points and actuation strength adds 100 points. Cost takes
+away 100 points. The matrix does not score teaching value, so it does not count the visible key
+motion of Concept 1, which Concept 2 does not have. The real difference between the two internal
+concepts is therefore larger than the matrix shows.
+
+The team therefore selected Concept 1, the key-tail solenoid, as the actuation mechanism. In the
+selected design, one push solenoid sits under each key, inside the piano. When the system plays a
+note, the solenoid pushes the key tail up. This lowers the front of the key and drives the normal
+piano action, so the hammer strikes the string and the key moves as it does when a human plays.
+When the solenoid is off, its plunger does not touch the key. Thus the student plays the piano
+with its normal touch, and the system adds no resistance to the keys. Because the design has one
+actuator for each key, it scales from the first prototype module to all 88 keys and can play any
+piece. The weak point of Concept 1 in the matrix is design for assembly, so the detailed design
+focuses on a mounting that is simple to align and needs only small changes to the piano.
+Section~\ref{sec:mechanical} gives the mechanical design of the mounting and the actuator.
+
+\subsection{Sensing Options}
+\label{sec:sensing-options}
+
+The feedback system must detect which keys the student plays and when each note starts, without
+changing how the piano feels. The team considered the four sensing methods below;
+Section~\ref{sec:sensing-selection} gives the selection.
+
+A microphone infers the notes from the sound of the piano with transcription software. One
+microphone mounted on the piano covers all 88 keys, attaches nothing to the keys or the action, and
+also hears how loudly each note sounds. However, the notes must be inferred by a transcription
+model, so the timing resolution is limited by its analysis frames, notes played an octave apart at
+the same moment can merge, and loud room noise can mask a note.
+
+Optical sensors place a light source and a detector under each key, and the moving key changes or
+breaks the beam; commercial automatic player pianos use this method \cite{us7361828}. They measure
+key position directly, with sub-millisecond timing and key speed. However, every key needs its own
+aligned sensor, which adds cost and wiring and competes with the solenoids for space under the keys,
+and dust or stray light can cause false readings.
+
+Hall-effect sensors detect a small magnet fixed to each key. They give the same precise timing and
+key speed as optical sensors and are not affected by dust or light, but the magnets add mass to
+every key, which can change the touch, and the per-key cost and alignment are the same as for the
+optical option.
+
+Capacitive sensors detect the player's finger on electrodes at the key surfaces. They are
+inexpensive, but they sense touch rather than key motion, so a resting finger is hard to separate
+from a press, they give no key speed, and their readings drift with humidity.
+
+\subsection{Selection of Sensing Option}
+\label{sec:sensing-selection}
+
+The team used a second weighted decision matrix to select the sensing method. It uses the same
+1 to 100 scoring approach as Table~\ref{tab:scoring-scale}. The team chose five criteria from
+Section~\ref{sec:criteria}: invasiveness (40\,\%), timing feedback (20\,\%), key and note
+feedback (20\,\%), cost (10\,\%) and scalability (10\,\%). Invasiveness has the highest weight,
+because it is the playability constraint: a sensor must not change how the piano feels. Timing
+feedback and key and note feedback each carry 20\,\%, because together they are the three feedback
+objectives in Table~\ref{tab:objectives}. Cost and scalability carry 10\,\% each, because the cost
+objective is easy to meet with any option (the budget is far below 12{,}000~CAD), but the option
+must still extend to 88 keys. Table~\ref{tab:sensing-scale} gives the scale. Each score follows the
+strengths and weaknesses in Section~\ref{sec:sensing-options}.
+
+\begin{table}[H]
+  \centering
+  \caption{Scoring scale for the sensing options}
+  \label{tab:sensing-scale}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}LLL}
+    \toprule
+    \textbf{Criterion} & \textbf{1 (Poor)} & \textbf{50 (Acceptable)} & \textbf{100 (Excellent)}\\
+    \midrule
+    Invasiveness & Adds parts to every key and to the action & Adds light parts at the key surfaces & Attaches nothing to the keys or the action\\
+    Timing feedback & Cannot time a note within 125~ms & Times a note within about 20~ms & Times a note within 1~ms\\
+    Key and note feedback & Senses touch only & Identifies the notes, but not the key speed & Identifies each key and its speed\\
+    Cost & Over 1{,}000~CAD for 88 keys & About 300~CAD for 88 keys & Under 100~CAD for 88 keys\\
+    Scalability & Parts and alignment grow with every key & One extra part for every few keys & One device serves all 88 keys\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Weighted decision matrix for the sensing method}
+  \label{tab:sensing-matrix}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm}cCCCC}
+    \toprule
+    \textbf{Criterion} & \textbf{Weight} & \textbf{Microphone} & \textbf{Optical} & \textbf{Hall-effect} & \textbf{Capacitive}\\
+    \midrule
+    Invasiveness & 40 & 100 & 30 & 20 & 50\\
+    Timing feedback & 20 & 50 & 100 & 100 & 30\\
+    Key and note feedback & 20 & 80 & 90 & 90 & 20\\
+    Cost & 10 & 90 & 30 & 30 & 80\\
+    Scalability & 10 & 100 & 20 & 20 & 40\\
+    \midrule
+    \textbf{Weighted total} & & \textbf{8,500} & \textbf{5,500} & \textbf{5,100} & \textbf{4,200}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The microphone has the highest weighted total (8,500). It is the only option that attaches nothing
+to the keys or the action, so it scored 100 for invasiveness, against 20 to 50 for the others. The
+optical and Hall-effect sensors give the best timing and key speed (100 and 90), but each needs a
+part and an alignment for every key, so they scored 20 to 30 for cost and scalability, and the
+magnets of the Hall-effect option add mass to every key. The capacitive sensors are inexpensive
+(80), but they sense touch and not key motion, so they scored 20 for key and note feedback. The
+microphone scored 50 for timing, because its analysis frames limit the timing resolution, and 80 for
+key and note feedback, because octave notes can merge and room noise can mask a note. These
+weaknesses are small, because the feedback objectives do not need sub-millisecond timing: a
+timestamp accuracy of 20~ms is enough to flag notes played 125~ms off time
+(Section~\ref{sec:timing}). The team therefore selected a single microphone mounted on the piano.
+It also serves all 88 keys from one device, with no per-key parts to buy or align.
+
+The team also considered adding a camera above the keyboard to confirm which keys are pressed.
+Initial testing showed that it was not needed: the microphone alone found every note of the test
+song and of a real-piano melody, with no wrong pitches (Section~\ref{sec:test-transcription}). A
+camera would add hardware above the keyboard and would have to see past the student's hands, without
+improving on results that already meet the objectives.
+

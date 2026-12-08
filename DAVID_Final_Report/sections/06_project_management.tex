@@ -1,0 +1,168 @@
+% =====================================================================
+\section{Project Management}
+
+\subsection{Schedule}
+\label{sec:schedule}
+
+Figure~\ref{fig:gantt} shows the project schedule as a Gantt chart. The key dates for MTE~482 are:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item \textbf{Printed circuit boards:} they have a two-week lead time, so the team plans to order
+        them by the end of December, so that they arrive in time for the start of the January term.
+  \item \textbf{Solenoids:} the 0.4~A solenoids will arrive in early January.
+  \item \textbf{30-key pilot module:} expected to be done by the end of January or early February.
+  \item \textbf{Scaling to 88 keys:} from February to March. The team aims to finish all
+        prototyping by the beginning of March, to be ready for the capstone symposium on March~19.
+  \item \textbf{Commissioning:} one installed key first, then one 30-key module. Each driver board
+        gets a functional test before it is installed.
+  \item \textbf{Data collection:} force against stroke, sound level, the thermocouple heat test and
+        timing on one clock.
+  \item \textbf{System and user testing:} both will happen in the two weeks before the symposium.
+\end{itemize}
+
+\reportfigure[0.95\linewidth]{gantt_chart.png}{Project schedule for MTE~482 (Gantt chart)}{fig:gantt}
+
+Figure~\ref{fig:gantt} shows the main phases; the commissioning and data-collection tasks above
+are part of the module phase.
+
+\textbf{Dependencies.} The mounting cannot be finalized until one key is installed and tested. User
+testing to confirm the software cannot happen until all of the modules, or at least two of them, are
+installed.
+
+\textbf{Contingencies.} The modules are designed to be easy to take off and put on. This lets the
+team run user testing and system testing in parallel with the mechanical build. If the schedule
+slips and the team cannot complete 88 keys, the team will demonstrate fewer keys. In that case, the
+team will demonstrate one or two modules in the middle of the keyboard (30 or 60 keys) and leave
+out the keys at the ends, because those keys are not used as often.
+
+\subsection{Budget and Expected Costs}
+\label{sec:budget}
+
+The team has 1{,}000~CAD of additional funding, and each of its four members contributes
+300~CAD, which is 4 $\times$ 300~CAD = 1{,}200~CAD. The total budget is therefore 2{,}200~CAD
+(Table~\ref{tab:budget}). The team applied for WUSA Change Engine funding, but the application was
+not successful, and the team has no sponsor money.
+
+\begin{table}[H]
+  \centering
+  \caption{Project budget (CAD)}
+  \label{tab:budget}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Source} & \textbf{Amount}\\
+    \midrule
+    Team funding & 1{,}000.00\\
+    Member funding (4 $\times$ 300.00) & 1{,}200.00\\
+    \midrule
+    \textbf{Total budget} & \textbf{2{,}200.00}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:spent} lists the spending to date. The team will work with the solenoids that have
+already been ordered and will not spend more on solenoids.
+
+\begin{table}[H]
+  \centering
+  \caption{Spending to date (CAD, as of December 8, 2026)}
+  \label{tab:spent}
+  \small
+  \begin{tabularx}{\linewidth}{Llr}
+    \toprule
+    \textbf{Item} & \textbf{Category} & \textbf{Amount}\\
+    \midrule
+    JF-1039B sample solenoid & Electrical & 42.62\\
+    Breadboard prototype parts (MOSFET modules, Schottky diodes, PCA9685 boards, USB cables) & Electrical & 84.28\\
+    JF-1039B solenoids (90 pieces) & Electrical & 528.34\\
+    Keytops, O-rings and wood glue & Mechanical & 41.41\\
+    \midrule
+    \textbf{Total spent} & & \textbf{696.65}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Several parts cost the team little or nothing:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item The aluminum rail is free from the machine shop.
+  \item The Raspberry Pi touchscreen is free, because the team already has it.
+  \item 3D printing is counted as low cost, because the team already has a printer and filament.
+  \item The team already has tools, and has bought piano tuning tools.
+  \item Wires and crimps will be minor expenses.
+\end{itemize}
+
+Table~\ref{tab:remaining} gives the expected remaining costs for 88 keys. It comes from the full
+system bill of materials in Appendix~C, and it counts the items that are not yet bought. Many prices
+are estimates.
+
+\begin{table}[H]
+  \centering
+  \caption{Expected remaining costs for 88 keys (CAD)}
+  \label{tab:remaining}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Item} & \textbf{Amount}\\
+    \midrule
+    Driver board parts (6 $\times$ 82.26) & 493.56\\
+    Driver board fabrication (10 boards, estimate) & 100.00\\
+    Mating connectors (6 $\times$ approximately 5.00) & 30.00\\
+    24~V power supply (LRS-350-24) & 44.53\\
+    Fused distribution block and wiring (estimate) & 90.00\\
+    Arduino Nano Every (estimate) & 24.00\\
+    Mechanical hardware: acrylic boards, push rods, felt, fasteners (estimate) & 137.00\\
+    Raspberry Pi 5 with supply and card (estimate) & 125.00\\
+    Microphone (estimate) & 100.00\\
+    \midrule
+    \textbf{Total expected remaining} & \textbf{1{,}144.09}\\
+    \textbf{Total expected project cost (spent + remaining)} & \textbf{1{,}840.74}\\
+    \textbf{Remaining budget} & \textbf{359.26}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The prototype is a 30-key module: one acrylic mounting board with 30 solenoids and two driver
+boards. Using the costs in Section~\ref{sec:components}, one module costs about 409~CAD. It is made
+of 30 solenoids at 5.87~CAD each (176.10~CAD), two driver-board kits at 97.26~CAD each (194.52~CAD;
+82.26~CAD of parts, 5.00~CAD of mating connectors and 10.00~CAD for a tenth of the PCB order), one
+acrylic mounting board (15.00~CAD, estimate), 30 push rods (13.64~CAD, estimate) and fasteners
+(10.00~CAD, estimate). The 24~V supply (44.53~CAD) is counted once for the whole piano, not in each
+module. Three modules give 90 positions for the 88 keys. The team's goal for the symposium is the
+full 88 keys. The expected project cost is about 1{,}841~CAD, which is within the 2{,}200~CAD budget
+and well under the 12{,}000~CAD cost objective. The remaining 359~CAD covers any parts that need to
+be replaced.
+
+\subsection{Risks}
+\label{sec:risks}
+
+Overall, the team is confident in the design. The main risk is scaling to 88 keys, because it
+involves a lot of wiring and the team will be busy during that term. Table~\ref{tab:risks} lists
+each risk with its likelihood, its impact and the team's mitigation.
+
+{\small
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm}llL}
+\caption{Project risks}\label{tab:risks}\\
+\toprule
+    \textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Mitigation}\\
+    \midrule
+\endfirsthead
+\toprule
+    \textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Mitigation}\\
+    \midrule
+\endhead
+\textbf{Scaling to 88 keys.} The full piano needs a lot of wiring, and the team will be busy during the term. & High & High & The modules are easy to take off and put on, so testing can run in parallel with the build. The custom driver board reduces the wiring for each 16-key group. If the build falls behind, the team will demonstrate one or two modules in the middle of the keyboard and leave out the keys at the ends, because those keys are not used as often.\\
+    \midrule
+    \textbf{Heat.} Each coil turns 9.6~W into heat while it is on. If the piano is played a lot, or bench-tested for a long time, the coils could get hotter than 45~$^\circ$C. & Low & Medium & Each strike is only a 10~ms to 80~ms pulse. The current firmware does not hold notes, and it ends any output after 5~s. The per-key on-time limiter (Section~\ref{sec:heat-noise}) is the design for when held notes are enabled. The team built a thermal model for the worst case. The acrylic mounting board does not spread heat, and the model shows the plunger at 42~$^\circ$C after 8 adjacent keys are held for 2 minutes, and at 44.5~$^\circ$C with the limiter on. The team will test this on the acrylic board, and will add an aluminum heat-spreader strip under each row if the plunger heats faster than modelled. After long sessions, the team checks the coil temperature and stops playback if it gets close to 45~$^\circ$C.\\
+    \midrule
+    \textbf{Noise.} The piano may become too loud. & Low & Low & The piano never gets louder than a piano normally would. Playback is capped at \textit{mf}, which the team estimates at around 70~dBA to 85~dBA at 1~m (an estimate, not a measurement). The software will not strike harder than \textit{mf}, and demonstrations are kept short.\\
+    \midrule
+    \textbf{Solenoid sourcing and lead time.} The solenoids come from an overseas supplier. & Low & High & The solenoids have already been ordered and will arrive in early January, before the build starts. The team will work with the solenoids already ordered and will not need to spend more on solenoids.\\
+    \midrule
+    \textbf{Velocity control.} The system may not reach four levels, because the PWM test has not yet been done and the solenoids vary. & Low & Medium & The force model predicts four levels, and the objective only requires three. The software will group the MIDI velocities into a few bands, and the team will test with an installed key in MTE~482 to confirm the number of levels.\\
+    \midrule
+    \textbf{Electrical safety.} The solenoids are powered from one wall-plugged 24~V DC supply, and the Raspberry Pi has its own supply. & Low & High & Everything the team built runs at 24~V DC or less, which is under the 30~V safety threshold. The software cap is two coils at once (configurable). The 24~V supply and the driver boards are sized for eight. The supply outputs are fused, and every coil has a flyback diode. If the board loses contact with the computer for 500~ms, the firmware switches every coil off, and it starts with everything off at power-up. The team only touches the wiring with the piano unplugged.\\
+    \midrule
+    \textbf{Moving parts.} The keys move by themselves during playback, with up to 25~N from each solenoid. & Low & Medium & All the solenoids are under the piano behind a casing, so nobody gets their fingers jammed. The keys are never pushed harder than a normal key press. The team warns people before the piano starts playing.\\
+    \bottomrule
+  \end{xltabular}
+}
+

@@ -1,0 +1,243 @@
+% ---------------------------- Main body ------------------------------
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Background \& Motivation}
+
+A piano student usually has one lesson each week \cite{gtm}. Between lessons, the student
+practises alone, without a teacher. During this practice, the student must hear an error, find
+it in the score and decide how to correct it. Experts develop through practice that is done
+alone but designed by a teacher \cite{ericsson1993}.
+
+More teacher time is expensive. At the Long \& McQuade Waterloo Lesson Centre, a 30~min piano
+lesson costs 32~CAD to 33~CAD. Thus, one more hour of teacher guidance each week costs
+approximately 64~CAD to 66~CAD \cite{longmcquade}. In Toronto, a 60~min lesson costs
+60~CAD to 90~CAD \cite{gtm}.
+
+More practice time alone does not guarantee better performance. Duke, Simmons and Cash studied
+17 advanced pianists who learned a short passage. The total practice time and the number of
+trials did not predict how well each pianist played the passage the next day. The best
+performers found errors and corrected them on each attempt \cite{duke2009}. This result supports
+feedback on each attempt, not more practice hours. User tests must show if this result also
+applies to beginners.
+
+Problems with practice also cause students to stop. Students who stop piano lessons give lack
+of practice and loss of interest as their main reasons \cite{king2016}. A musical home
+environment is related to a lower dropout rate in students aged 10 to 17 \cite{ruth2021}.
+
+\subsection{Needs Assessment}
+\label{sec:needs}
+
+Piano students need low-cost and timely guidance during unsupervised practice. This guidance must
+show students how a piece should be played and tell them where their playing is incorrect. It must
+not affect the playability of the piano, and it must cost less per hour than a teacher.
+
+The team consists mostly of non-musical members, and only one team member is talented in both
+piano and other instruments. Another team member spent a lot of money on piano lessons growing up
+but has not retained any skills or ability. The team found the need after discussing a shared
+interest in making something cool and meaningful in the music sphere.
+
+\subsection{Problem Statement}
+\label{sec:problem}
+
+The design problem is to retrofit an upright piano to \textbf{demonstrate} a reference passage and
+provide \textbf{feedback} while preserving playing ability. The team therefore broke the problem
+into two parts:
+\begin{enumerate}[itemsep=0pt,topsep=2pt]
+  \item The demonstration part, where the piano plays a selected passage.
+  \item The feedback part, where a student plays and receives feedback on timing and key presses.
+\end{enumerate}
+
+\subsection{Objectives}
+\label{sec:objectives}
+
+Objectives are goals that would be good to achieve but are not crucial, unlike constraints. For the
+piano, the team identified the six objectives in Table~\ref{tab:objectives}. All these objectives
+are benchmarked against a simple nursery rhyme;
+the tests in Section~\ref{sec:tests} use \textit{Old MacDonald Had a Farm}.
+
+\begin{table}[H]
+  \centering
+  \caption{Design objectives}
+  \label{tab:objectives}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5cm}L}
+    \toprule
+    \textbf{Objective} & \textbf{Target}\\
+    \midrule
+    Detect key presses & $\ge$ 70\,\% detected\\
+    Identify note errors & $\ge$ 90\,\% precision\\
+    Flag timing errors & $\le$ 0.125~s (within a sixteenth note at 120~bpm)\\
+    Playback timing & $\le$ 200~ms error\\
+    Strike dynamics & $\ge$ 3 repeatable intensity levels through PWM\\
+    Cost & Total cost, not including the piano, $<$ 12{,}000~CAD\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The problem statement originally also set a key-press timestamp resolution of 5~ms;
+Section~\ref{sec:timing} explains why it was revised to 20~ms.
+
+When developing the objectives, the team focused primarily on the feedback and demonstration parts
+of the piano. The team reasoned that demonstration can only be measured in two areas: playback
+timing and strike dynamics. Beyond these, the software has to compute when to play each key for a
+specific song.
+
+For feedback, the team also wanted to meet the cost objective, which limited how good the feedback
+could be. Because this is the first prototype, the team reasoned that an easier benchmark song and
+more relaxed feedback targets were reasonable.
+
+\subsection{Constraints}
+\label{sec:constraints}
+
+Constraints are requirements that must be met. The team developed its constraints primarily around
+safety:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item \textbf{Peak power:} the piano must not draw more than 100~W from each power supply.
+  \item \textbf{Peak voltage:} the piano must stay below the 30~V safety threshold.
+  \item \textbf{Thermal safety:} the piano must not exceed 45~$^\circ$C.
+\end{itemize}
+The team also added a constraint on playability: the piano must still be playable. This means
+three measurable targets: the added key force is less than 0.245~N (25~g) when the system is off,
+the key-dip change is 0.5~mm or less, and all the hardware fits in the free space under the keys.
+Overall, the
+team reasoned that the constraints must target the most critical parts of the system. A feedback
+system would be useless if the student could not play the piano, and a system would not be helpful
+at all if it were dangerous to the user.
+
+\subsection{Criteria}
+\label{sec:criteria}
+
+The objectives and constraints were consolidated into the criteria in Table~\ref{tab:criteria},
+which gives a metric for each criterion and the objective or constraint that it is linked to.
+
+\begin{table}[H]
+  \centering
+  \caption{Design criteria}
+  \label{tab:criteria}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4cm}LL}
+    \toprule
+    \textbf{Criterion} & \textbf{Metric} & \textbf{Linked objective or constraint}\\
+    \midrule
+    Space under the piano & Volume (m$^3$) & Constraint: playability\\
+    Piano key resistance & Weight (g) & Constraint: playability\\
+    Cost & Dollars (\$) & Objective: cost\\
+    Tempo keeping & Tempo & Objective: playback timing\\
+    Volume & Decibels (dB) & Objective: strike dynamics\\
+    Timing feedback & Tempo (bpm) & Objective: flag timing errors\\
+    Key feedback & Separation of key presses from other noise & Objective: detect key presses\\
+    Note feedback & Frequency (Hz) & Objective: identify note errors\\
+    Thermal safety & Temperature ($^\circ$C) & Constraint: thermal safety\\
+    Peak power & Power (W) & Constraint: peak power\\
+    Peak voltage & Voltage (V) & Constraint: peak voltage\\
+    Invasiveness & Parts added to the action or keys (count) & Constraint: playability\\
+    Scalability & Cost and parts for each added key & Objective: cost\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Patent Review}
+\label{sec:patents}
+
+Three patents were reviewed. They cover the three main parts of the D.A.V.I.D capstone:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+  \item How are the solenoids driven?
+  \item How are they mounted on the piano?
+  \item How is the student's playing checked?
+\end{itemize}
+For each patent, two questions were asked: can it be used in the capstone, and what does it
+change about the design of the capstone? Table~\ref{tab:patents} summarizes the results.
+
+\begin{table}[H]
+  \centering
+  \caption{Patents reviewed}
+  \label{tab:patents}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.9cm}L>{\raggedright\arraybackslash}p{1.9cm}L}
+    \toprule
+    \textbf{Patent} & \textbf{Owner} & \textbf{Covers} & \textbf{Status} & \textbf{What it means for the team}\\
+    \midrule
+    US5756910A \cite{us5756910} & Burgett Inc. & PWM solenoid drive, MIDI velocity mapping & Expired (2016) & Free to use. The team's drive method is not new.\\
+    US7238868B2 \cite{us7238868} & Yamaha Corp. & Under-key solenoids retrofitted to an acoustic piano & Expired & Free to use. The team's mounting is not new.\\
+    US8338684B2 \cite{us8338684} & Apple Inc. & Comparing a student's playing to a score and showing errors & Active until 2030 & Fine for a university prototype. A product would need a freedom-to-operate check.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{US5756910A: Solenoid Drive for a Player Piano}
+
+This patent drives each piano solenoid with a PWM signal into a FET \cite{us5756910}
+(Figure~\ref{fig:patent-burgett}). A lookup table turns the MIDI velocity into three timed
+stages. A strong ``pulse'' gets the hammer moving. A weaker ``trough'' carries it to the string.
+Then a low-power ``clamp'' holds the key down. It also uses a watchdog timer to switch the
+solenoids off if the controller stops.
+
+\reportfigure[0.7\linewidth]{patent1.png}{Solenoid drive system of US5756910A, Fig.~1 \cite{us5756910}}{fig:patent-burgett}
+
+The team's driver does the same basic job. The PCA9685 makes a 12-bit, 1~kHz PWM signal for each
+key. A logic-level MOSFET switches the coil. The firmware turns MIDI velocity into a 10~ms to
+80~ms full-power pulse, and a 500~ms watchdog turns everything off if the host stops sending
+PING. So none of this is new, and the team does not claim it is. The patent expired in 2016, so
+the team is free to use it.
+
+Their ``clamp'' stage is how a key is held down without overheating the coil, and that is an open
+problem for the team. The driver has a 24~V Zener diode on each coil, so the solenoid releases
+quickly for fast repeated notes. But the Zener diode also burns power whenever the coil is held
+with PWM: up to about 1.2~W for each held key (Appendix~B, Section~B.6). So the team cannot just
+copy the hold stage of the patent. Any hold method has to work with fast release, and that
+trade-off is still open in the design.
+
+\subsubsection{US7238868B2: Retrofitting Solenoids under the Keys}
+
+Yamaha's patent puts solenoids below the key bed of an existing acoustic piano \cite{us7238868}
+(Figure~\ref{fig:patent-yamaha}). The plungers push up through small holes drilled in the key
+bed, under the back end of each key. The patent describes doing this on site with a hand or
+electric drill, so it is a retrofit method, not just a factory design.
+
+\reportfigure[0.6\linewidth]{patent2.png}{Under-key solenoid unit of US7238868B2 \cite{us7238868}}{fig:patent-yamaha}
+
+This is very close to the team's mechanical design. The team's push rod also lifts the back of
+the key, in line with the sticker, from the space under the keyboard
+(Section~\ref{sec:mechanical}). So the mounting method is not new either.
+
+The patent has lapsed, so the team can use this layout freely. It also supports the team's choice. A major
+piano maker picked the same location for the actuator, because it moves the key the way a finger
+does, and the whole action, hammer and damper still work normally.
+
+\subsubsection{US8338684B2: Music Instruction and Assessment}
+
+Apple's patent takes the student's playing as MIDI or audio and compares it to a stored score
+\cite{us8338684}. It checks pitch and timing. Then it shows the errors on screen, colour-coded by
+type (wrong note or wrong timing), along with a running score. Figure~\ref{fig:patent-apple}
+shows its decision flow, which is similar to the flow of the team's feedback system.
+
+\reportfigure[0.4\linewidth]{patent3.png}{Assessment flow of US8338684B2, Fig.~61 \cite{us8338684}}{fig:patent-apple}
+
+This overlaps with the team's feedback system. The system records the student with one
+microphone, turns the audio into notes with basic-pitch \cite{basicpitch,bittner2022}, and compares them to
+the reference to flag wrong notes and timing errors of more than 0.125~s
+(Section~\ref{sec:feedback}). This patent is active until 2030, so the team cannot call the
+feedback idea new. If D.A.V.I.D ever became a product, the team would need a proper
+freedom-to-operate check before selling it. That check should look at whether the app shows a
+timing guide and gives live feedback, because the claims cover those features \cite{us8338684}.
+It should also check whether Apple holds a matching Canadian patent, because a US patent applies
+only in the US. For a university prototype that is not sold, this is not a concern.
+
+\subsubsection{Impact on the Design}
+
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Drive and mounting:} Both are expired prior art. The team used them as proven
+        starting points instead of inventing new methods. The Burgett patent also showed the team
+        how a hold stage works, which feeds into the hold problem in Appendix~B, Section~B.6.
+  \item \textbf{Feedback:} Apple's patent is active. The prototype can use the same method. A
+        commercial version would need a legal review first.
+  \item \textbf{What is new:} The parts are known. What D.A.V.I.D adds is putting them together on
+        the student's own upright piano: the piano plays the passage, then listens to the
+        student and gives note-level feedback. A combination of known parts like this is hard to
+        patent, so the team does not plan to file a patent.
+\end{itemize}
+

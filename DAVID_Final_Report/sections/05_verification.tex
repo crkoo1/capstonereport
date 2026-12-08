@@ -1,0 +1,307 @@
+% =====================================================================
+\section{Design Verification and Proof of Concept}
+
+This section reports the tests that verify the design. Section~\ref{sec:tests} describes each test
+and its results, Section~\ref{sec:compliance} compares every requirement with its result, and
+Section~\ref{sec:final-summary} summarizes the final design and its expected performance.
+
+\subsection{Tests and Results}
+\label{sec:tests}
+
+The team tested the feedback path, the command generation and safety logic against a software model
+of the firmware, the firmware on the real microcontroller, and solenoid playback timing on hardware.
+Solenoid characterization is reported in Section~\ref{sec:test-solenoid}, and the open items are
+summarized at the end of the section.
+
+\subsubsection{Transcription Accuracy (Feedback Path)}
+\label{sec:test-transcription}
+
+All tests used \textit{Old MacDonald Had a Farm}, transcribed by basic-pitch 0.4.0 \cite{basicpitch,bittner2022}
+with the ghost-note filter of Section~\ref{sec:feedback}. The synthetic recording rendered the full
+25-note song from its MIDI file as piano-like tones (stacks of decaying harmonics with a 5~ms attack
+and low-level room noise), so the true pitch and start of every note are known exactly. These tones
+are simpler than a real piano, so this test isolates the software from room acoustics. For the
+real-piano test, the 12-note first line of the melody was played one key at a time on the
+demonstration piano and recorded twice with a phone microphone.
+
+On synthetic audio, a note counted as correct if its pitch matched and its start was within
+$\pm$50~ms of the true start, the standard note-level criterion of mir\_eval \cite{mireval}. On the
+real piano, the player's tempo differs from the score, so notes were compared by order alone, using
+a tempo-free alignment that counts correct, wrong, missed and extra notes.
+Table~\ref{tab:transcription} summarizes the results.
+
+\begin{table}[H]
+  \centering
+  \caption{Transcription results on \textit{Old MacDonald}}
+  \label{tab:transcription}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}LLL}
+    \toprule
+    \textbf{Measure (objective target)} & \textbf{Synthetic audio, full song} & \textbf{Real piano, melody, take 1} & \textbf{Real piano, melody, take 2}\\
+    \midrule
+    Notes detected ($\ge$ 70\,\%) & 25 / 25 (100\,\%) & 12 / 12 (100\,\%) & 12 / 12 (100\,\%)\\
+    Notes at the wrong pitch & 0 & 0 & 0\\
+    Extra notes reported & 0 & 1 & 1\\
+    Precision: share of reported notes that were real ($\ge$ 90\,\%) & 100\,\% & 92.3\,\% (12 / 13) & 92.3\,\% (12 / 13)\\
+    Note-start error & max 14.1~ms, mean 5.1~ms & not measured & not measured\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The ghost-note filter was essential: on the synthetic recording, basic-pitch reported 34 notes, 9 of
+them ghosts, and the filter removed all 9 and no real note. Without it, precision would have been
+74\,\%, below the 90\,\% target. In each real-piano take, the one extra note was the long final G4
+split in two. The second half was almost as loud as the first (velocity 83 against 84, and 80
+against 85), so the filter's 80\,\% rule kept it. Both takes still meet the precision target, and
+this case is carried to Section~\ref{sec:recommendations}.
+
+Every synthetic note began within 14.1~ms of its true start (mean 5.1~ms, median 4.2~ms), about nine
+times finer than the 125~ms that the feedback system must flag, so measurement error cannot cause a
+false timing flag; Section~\ref{sec:timing} explains the revised timestamp target. Timing could not
+be measured on the real-piano recordings, because no independent record of the true note starts was
+available. These results support low invasiveness and scalability, since one microphone outside the
+action covers all 88 keys, and transcribing the 19~s song took about 1.2~s on a laptop.
+
+\subsubsection{Command Generation and Safety (Simulation)}
+\label{sec:test-simulation}
+
+The planner, safety pass and encoder (Section~\ref{sec:software}) were tested against the software
+copy of the firmware. Every run is checked automatically: each note is struck once at its planned
+time, the firmware reports no errors, the 500~ms watchdog never trips, no more than two coils are on
+at once, and the stream ends with all outputs off.
+
+The full \textit{Old MacDonald} pipeline, from synthetic audio to the simulated firmware, passed
+every check, with at most one coil on at any moment and the busiest 100~ms of the serial link at
+1.8\,\% of capacity. A stress test of 1{,}000 random songs, about 70{,}000 notes with dense chords
+and fast repeats, produced no failures and never more than two coils on at once. It also exposed a
+defect: with the longest firmware pulses, a loud chord could have switched on three or four coils,
+because the safety pass spaced strikes by hammer travel time instead of pulse length. The planner
+was corrected and a regression test was added.
+
+For the peak-power constraint, the two-coil cap limits the worst-case coil load to
+2~$\times$~9.6~W~=~19.2~W at the rated 0.4~A per coil (Section~\ref{sec:force-check}), well
+within 100~W. The software cap is two coils at once (configurable). The 24~V supply and the driver
+boards are sized for eight, or 76.8~W, which still complies. All checks run on
+an 88-key configuration without hardware, which supports scalability.
+
+\subsubsection{Firmware Response on the Microcontroller}
+\label{sec:test-firmware}
+
+With the firmware on the Nano Every and the solenoid supply disconnected, single strike commands
+were sent over USB and the firmware reported each pulse length. Velocities 1, 64 and 127 produced
+10, 45 and 80~ms with the default tuning, and 12, 14 and 16~ms with the 12--16~ms bench tuning,
+exactly matching the firmware model used in simulation. A release command cut a pulse short at 6~ms,
+and commands for unconnected or out-of-range keys were rejected. Velocity therefore maps to pulse
+length as designed. The design changes in MTE~482 to a fixed pulse of at least 16~ms with the
+strength set by PWM duty, because the force saturates after about 14~ms. Whether the PWM duty gives
+three distinct loudness levels on the piano remains open (Section~\ref{sec:test-solenoid}).
+
+\subsubsection{Solenoid Playback Timing (Hardware)}
+\label{sec:test-playback}
+
+One JF-1039B solenoid at 24~V was driven through a MOSFET by the Nano Every. In this test, the
+firmware switched the MOSFET directly from pin D9, so that the playback timing was measured without
+the I\textsuperscript{2}C path; the commands, pulse logic and watchdog were unchanged. The solenoid
+was held in a fixture, not installed in the piano, and played all 25 strikes of \textit{Old MacDonald} with 12--16~ms pulses, so the test
+reproduces the rhythm of the piece rather than its melody.
+
+The laptop microphone recorded each run, and the software paired each detected click with its
+planned strike. The microphone and the laptop do not share a clock, so one constant offset was
+fitted per run. It absorbs fixed delays such as USB transfer and plunger travel, so the remaining
+errors measure how evenly the strikes were timed, not the absolute delay, which is reported with the
+solenoid characterization (Section~\ref{sec:test-solenoid}). Table~\ref{tab:playback} and
+Figure~\ref{fig:playback-timing} summarize seven runs.
+
+\begin{table}[H]
+  \centering
+  \caption{Playback timing over seven runs of 25 strikes}
+  \label{tab:playback}
+  \small
+  \begin{tabularx}{\linewidth}{lCCC}
+    \toprule
+    \textbf{Run} & \textbf{Strikes heard} & \textbf{Mean timing error (ms)} & \textbf{Largest timing error (ms)}\\
+    \midrule
+    1 & 25 / 25 & 1.9 & 8.2\\
+    2 & 25 / 25 & 5.4 & 15.0\\
+    3 & 25 / 25 & 2.9 & 6.6\\
+    4 & 25 / 25 & 5.4 & 16.3\\
+    5 & 25 / 25 & 4.8 & 11.5\\
+    6 & 25 / 25 & 2.1 & 10.7\\
+    7 & 25 / 25 & 4.7 & 33.3\\
+    \midrule
+    \textbf{All} & \textbf{175 / 175} & \textbf{1.9 to 5.4 per run} & \textbf{33.3}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\reportfigure[0.9\linewidth]{timing_all_takes.png}{Timing error of every strike in all seven runs
+(heard minus planned)}{fig:playback-timing}
+
+All 175 strikes were heard. The largest error, 33.3~ms, was one strike in run 7 that overlapped a
+broad room noise; every other run stayed within 16.3~ms, well inside the 200~ms objective. Commands
+left the laptop a median of 0.12~ms after their planned time, although in run 4 the operating system
+delayed one command by 15.9~ms, a known limit of timing from a general-purpose laptop.
+
+A phone video of a separate run, analysed from its own audio track, also heard all 25 strikes
+(largest error 9.1~ms). When the video was aligned with the simulation at the first strike only,
+every simulated strike fell on a real click, which confirms that the simulation of
+Section~\ref{sec:test-simulation} predicts the hardware's timing. These results support the tempo keeping
+criterion, with one coil on at a time.
+
+\subsubsection{Solenoid Characterization}
+\label{sec:test-solenoid}
+
+The team tested one JF-1039B test unit on the bench on November~16, 2026
+(Section~\ref{sec:striking-speed}). It has the same frame, plunger and stroke as the final
+solenoids, but a different winding (25.4~$\Omega$, about 0.95~A; the final coil is 60~$\Omega$,
+0.4~A). The plunger struck an FSR~402 force sensor 10~mm away, with no key attached.
+Table~\ref{tab:solenoid-bench} lists the measurements and the criterion in
+Section~\ref{sec:criteria} that each one relates to.
+
+\begin{table}[H]
+  \centering
+  \caption{Solenoid bench results}
+  \label{tab:solenoid-bench}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}L}
+    \toprule
+    \textbf{Test} & \textbf{Result} & \textbf{Criterion} & \textbf{What it means}\\
+    \midrule
+    Command to contact & 15.3~ms to 18.2~ms. Within a run it varied by 0.1~ms to 0.5~ms. & Tempo keeping (playback timing) & Far inside the 200~ms limit. The software already sends each strike early to cover it.\\
+    \midrule
+    Impact speed against pulse length & 0.9, 1.3 and 1.7~m/s at 10, 12 and 14~ms; 1.9~m/s with the coil on through impact. & Strike dynamics, volume & Three ordered levels, but the soft one is not reliable. Below 9.5~ms the plunger never arrived (0 of 20), and at 10~ms to 11~ms it arrived 1 of 5 times in one run. So the strength is set with the PWM duty cycle instead (Section~\ref{sec:velocity}). Sound level was not measured.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These results come from one test unit, with 3 to 5 trials for each setting. That is enough to check
+the method and see how large the margins are, but not to approve the design. These items are still
+open:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item The final 0.4~A solenoids are expected to play all three dynamic levels on the piano keys.
+        The team will confirm this in MTE~482. It still needs to measure every coil (rated 60~$\Omega$, so 54~$\Omega$ to 66~$\Omega$ expected) and
+        repeat the timing and speed tests on them, on an installed key.
+  \item The validation plan asks for at least 10 strikes for each setting, cold and warm. Levels
+        count as different if their means are in order and their 95\,\% confidence intervals do not
+        overlap. The sample data does not meet that yet.
+  \item Heat has only been modelled (Section~\ref{sec:heat-noise}). The team still needs to run one
+        solenoid on the acrylic board at 24~V with a thermocouple on the push-rod tip until it reaches
+        45~$^\circ$C, and then hold 8 adjacent keys with the firmware limiter on.
+  \item Noise: the sound level of a strike must be measured on an installed key
+        (Section~\ref{sec:heat-noise}).
+\end{itemize}
+
+\subsubsection{Open Items}
+\label{sec:test-open}
+
+Several items remain open. A test with deliberate wrong notes is needed to measure how reliably
+mistakes are labelled, since only false alarms were measured. Real-piano timestamp accuracy needs an
+independent reference, which installed solenoids could provide. The ghost filter needs tuning for
+long held notes. The command-to-sound delay should be measured on one clock with the solenoid
+installed, and the PCA9685 board and several simultaneous solenoids are not yet tested in the
+playback loop. Whether the PWM duty gives three repeatable loudness levels (with a fixed pulse of at least 16~ms)
+is still to be determined (Section~\ref{sec:test-solenoid}).
+
+\subsection{Compliance with Objectives and Constraints}
+\label{sec:compliance}
+
+Table~\ref{tab:compliance} compares the design with each objective, constraint and criterion in
+Sections~\ref{sec:objectives} to~\ref{sec:criteria}. A requirement is Met when a test or analysis in
+this report shows that it is satisfied, Not met when the evidence shows otherwise, and Open when it
+has not yet been tested on the installed system; results from models or bench tests are labelled as
+such. Each criterion is covered by the row of the objective or constraint that it supports, for
+example tempo keeping by playback timing.
+
+{\small
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.7cm}L>{\raggedright\arraybackslash}p{2.5cm}}
+\caption{Compliance with the objectives and constraints}\label{tab:compliance}\\
+\toprule
+    \textbf{Requirement} & \textbf{Target} & \textbf{Result} & \textbf{Status}\\
+    \midrule
+\endfirsthead
+\toprule
+    \textbf{Requirement} & \textbf{Target} & \textbf{Result} & \textbf{Status}\\
+    \midrule
+\endhead
+Objective: detect key presses & $\ge$ 70\,\% of notes detected & 100\,\% on synthetic audio (25 / 25) and on the real piano (12 / 12 in both takes), single-line melody (Section~\ref{sec:test-transcription}) & Met\\
+    \midrule
+    Objective: identify note errors & $\ge$ 90\,\% precision & 100\,\% on synthetic audio and 92.3\,\% on the real piano, with no notes at the wrong pitch; labelling of deliberate student mistakes not yet tested (Section~\ref{sec:test-transcription}) & Met (transcription test; deliberate mistakes not yet tested)\\
+    \midrule
+    Objective: flag timing errors & Detect notes $\ge$ 0.125~s off time & Note-start error $\le$ 14.1~ms on synthetic audio, about nine times finer than the threshold; not measured on the real piano (Section~\ref{sec:test-transcription}) & Met (transcription test; deliberate mistakes not yet tested)\\
+    \midrule
+    Key-press timestamp resolution & $\le$ 20~ms (revised from 5~ms, Section~\ref{sec:timing}) & 11.6~ms analysis step; measured note-start error $\le$ 14.1~ms, mean 5.1~ms (Section~\ref{sec:test-transcription}) & Met\\
+    \midrule
+    Objective: playback timing & $\le$ 200~ms error & 175 / 175 strikes heard over seven runs; largest error 33.3~ms, $\le$ 16.3~ms in six of seven runs; one solenoid in a fixture, relative timing (Section~\ref{sec:test-playback}) & Met\\
+    \midrule
+    Objective: strike dynamics & $\ge$ 3 repeatable intensity levels & Four levels (\textit{pp} to \textit{mf}) predicted by the force model (Section~\ref{sec:force-check}); velocity-to-pulse mapping verified on the firmware (Section~\ref{sec:test-firmware}); acoustic repeatability not yet tested & Open\\
+    \midrule
+    Objective: cost & Total cost $<$ 12{,}000~CAD, excluding the piano & Expected total project cost of about 1{,}841~CAD, including the 90 solenoids already bought (Section~\ref{sec:budget}) & Met\\
+    \midrule
+    Constraint: playability, added key resistance & $<$ 0.245~N (25~g) when off & 0~g, because the 1.1~mm rest gap keeps the rod off the key (Section~\ref{sec:rest-gap}); to be measured on the installed key & Met (by design)\\
+    \midrule
+    Constraint: playability, key-dip change & $\le$ 0.5~mm when off & 0~mm, because the rod does not touch the key at rest (Section~\ref{sec:rest-gap}) & Met (by design)\\
+    \midrule
+    Constraint: playability, space under the piano & Hardware fits under the keys & Measured free space of 124~cm $\times$ 67~cm $\times$ 15~cm holds the solenoids, rail and wiring (Section~\ref{sec:mounting}) & Met (by design)\\
+    \midrule
+    Constraint: peak voltage & $<$ 30~V & 24~V solenoid supply (Section~\ref{sec:electrical}); a 48.5~V transient for less than 1~ms appears on the drain node inside the board only (Appendix~B, Section~B.6) & Met\\
+    \midrule
+    Constraint: peak power & $\le$ 100~W & At most eight coils on at once from the driver-board supply: 8~$\times$~9.6~W~=~76.8~W at 0.4~A; the software cap of two coils at once (19.2~W, configurable) was never exceeded in 1{,}000 simulated songs or on the bench (Sections~\ref{sec:test-simulation} and~\ref{sec:test-playback}) & Met\\
+    \midrule
+    Constraint: thermal safety & Surfaces $\le$ 45~$^\circ$C & The firmware ends every strike after its pulse and releases any output held for 5~s; temperature not yet measured & Open\\
+    \bottomrule
+  \end{xltabular}
+}
+
+The software and feedback objectives were met in every test to date, within the limits of
+Section~\ref{sec:tests}: a single-line melody for transcription and one solenoid in a fixture for
+playback. The playability constraints are met by design (Met by design in Table~\ref{tab:compliance})
+and still need to be confirmed on an installed key. The peak voltage constraint is met at 24~V; the
+48.5~V transient on the drain node lasts less than 1~ms and stays inside the board. The two feedback
+objectives for note errors and timing errors are met in the transcription test, but deliberate
+mistakes have not yet been tested. Strike dynamics and thermal safety stay open until acoustic and
+temperature tests on the installed system. The expected total cost of about 1{,}841~CAD
+(Section~\ref{sec:budget}) is well below the 12{,}000~CAD ceiling.
+
+\subsection{Final Design Summary and Expected Performance}
+\label{sec:final-summary}
+
+D.A.V.I.D is a retrofitted upright piano that plays songs and gives feedback. One solenoid sits
+under each of the 88 keys and plays the piece as a demonstration. A single microphone then listens
+to the student, and a touchscreen shows the feedback. Table~\ref{tab:expected} gives the expected
+performance of the final design against each criterion in Section~\ref{sec:criteria}.
+
+\begin{table}[H]
+  \centering
+  \caption{Expected performance of the final design}
+  \label{tab:expected}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.4cm}L>{\raggedright\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{Criterion} & \textbf{Target} & \textbf{Expected result} & \textbf{Confidence}\\
+    \midrule
+    Playability (key resistance, key dip) & $<$ 25~g added; key-dip change $\le$ 0.5~mm & 0~g and 0~mm, because the push rod does not touch the key at rest (1.1~mm gap) & High\\
+    \midrule
+    Strike dynamics & $\ge$ 3 repeatable levels & 4 levels (\textit{pp} to \textit{mf}), predicted from the 25~N rating of the 0.4~A coil & Medium; confirmed in MTE~482\\
+    \midrule
+    Playback timing & Error $\le$ 200~ms & Command to strike takes 15~ms to 18~ms, and the software sends each strike early & High\\
+    \midrule
+    Cost & $<$ 12{,}000~CAD & About 1{,}841~CAD (Section~\ref{sec:budget}) & High\\
+    \midrule
+    Peak voltage & $<$ 30~V & 24~V DC & High\\
+    \midrule
+    Peak power & $\le$ 100~W for each power supply & 76.8~W for each supply (8 coils at 9.6~W) & High\\
+    \midrule
+    Thermal safety & $\le$ 45~$^\circ$C & The current firmware ends every strike after its pulse, does not hold notes and has a 5~s limit for each output. The per-key limiter is the design for when held notes are enabled. Modelled on the acrylic board: plunger 42~$^\circ$C in the 2-minute hold and 44.5~$^\circ$C with the limiter & Medium; needs the most care\\
+    \midrule
+    Feedback (key presses, note errors, timing errors) & $\ge$ 70\,\% detected, $\ge$ 90\,\% precision, $\le$ 0.125~s & Expected to do well for beginner songs such as nursery rhymes & Medium\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The team expects to meet playability easily. The system is expected to produce four dynamic
+levels, and the playback timing will be well within 200~ms. The cost is very safe. Heat needs the
+most attention, because the thermal model has not yet been tested on the acrylic board
+(Section~\ref{sec:heat-noise}). The feedback is expected to
+work well for beginner songs, but not for anything harder than nursery rhymes. This is in line with
+the team's aim, because the focus of the project is demonstration, not feedback.
+

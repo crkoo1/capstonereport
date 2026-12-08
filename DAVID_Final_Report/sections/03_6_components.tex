@@ -1,0 +1,85 @@
+\Needspace{24\baselineskip}
+\subsection{Component Selection}
+\label{sec:components}
+
+Table~\ref{tab:components} lists the parts for one driver board, plus the mating connectors and the
+24~V supply. Board prices come from BOM~V3 (DigiKey, November~18). The connectors go in the same
+DigiKey order, and the supply comes from Amazon.ca (checked December~7). All prices are in CAD before
+tax, for one board. Appendix~C gives the full bill of materials.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.4cm}r>{\raggedright\arraybackslash}X}
+\caption{Component selection for one driver board}\label{tab:components}\\
+\toprule
+    \textbf{Part} & \textbf{Part number} & \textbf{Supplier} & \textbf{Price} & \textbf{Why the team picked it}\\
+    \midrule
+\endfirsthead
+\toprule
+    \textbf{Part} & \textbf{Part number} & \textbf{Supplier} & \textbf{Price} & \textbf{Why the team picked it}\\
+    \midrule
+\endhead
+PWM driver (U1) & NXP PCA9685PW,118, TSSOP-28 & DigiKey & 7.20 & 16 channels of 12-bit PWM at 1~kHz over I\textsuperscript{2}C, so one chip runs 16 keys.\\
+    MOSFET $\times$16 (Q1--Q16) & Infineon IRL540NSTRLPBF, D2PAK & DigiKey & 38.14 & Logic level, so it turns fully on from 5~V. Rated 100~V, well above the 48.5~V turn-off spike. About 53~m$\Omega$, so only about 8~mW at 0.4~A and no heatsink.\\
+    Freewheel diode $\times$16 (D1--D16) & Diodes Inc. B360-13-F, 3~A 60~V Schottky & DigiKey & 10.29 & Carries the coil current when the MOSFET turns off.\\
+    Clamp Zener diode $\times$16 (D21--D36) & MCC SMBJ5359B-TP, 24~V & DigiKey & 10.88 & Lets the coil current decay fast, so the key releases quickly for repeated notes. The genuine MCC part was chosen over a less expensive unknown brand because it protects the MOSFET.\\
+    TVS diode (D17) & Littelfuse 1.5SMC33A & DigiKey & 1.63 & Clamps voltage spikes on the 24~V rail.\\
+    Bulk capacitor (C1) & Panasonic EEU-FC1H102, 1000~$\mu$F 50~V & DigiKey & 3.34 & Fits the 16~mm, 7.5~mm pitch footprint. The Nichicon UHE1H102MHD (12.5~mm, 5~mm pitch) does not.\\
+    Decoupling (C2--C4) & Kemet 100~nF 50~V 0805 $\times$2, Murata 10~$\mu$F 25~V 1206 & DigiKey & 1.03 & Local decoupling for the logic. Murata for C4 because the Kemet part is out of stock until April 2027.\\
+    Resistors (40) & Yageo 0805 1\,\%: 220~$\Omega$ $\times$16, 10~k$\Omega$ $\times$21, 4.7~k$\Omega$ $\times$2, 1~k$\Omega$ $\times$1 & DigiKey & 2.75 & Gate resistors, gate pull-downs that keep every MOSFET off if the Nano is unplugged, I\textsuperscript{2}C pull-ups, the output-enable pull-up and the LED resistors.\\
+    Power LEDs (D18, D19) & Kingbright APT2012SURCK, red 0805 & DigiKey & 0.66 & Show that 24~V and 5~V are present.\\
+    Power input (J1) & Phoenix Contact 1715721, 2-pin 5.08~mm & DigiKey & 1.72 & Screw terminal for the 24~V input. It was on backorder until December~3 when it was priced.\\
+    Fuse (F1) & Keystone 3568 holder, Littelfuse 0297010.WXNV 10~A & DigiKey & 2.26 & 8 coils $\times$ 0.4~A = 3.2~A, so it does not blow in normal use. Rev~C2 uses 10~A. A 5~A fuse is recommended for the next revision (Appendix~B, Section~B.4).\\
+    Board connectors (J2--J18) & JST B5B-XH-A $\times$1, B2B-XH-A $\times$16 & DigiKey & 2.36 & Keyed and locking, so a solenoid cannot be plugged in backwards or shake loose.\\
+    \midrule
+    \textbf{Board total} & Parts 82.26 + 15.00 shipping & DigiKey & \textbf{97.26} & BOM~V3 price, November~18.\\
+    \midrule
+    Mating connectors & JST XHP-5 $\times$1, XHP-2 $\times$16, SXH-001T-P0.6 crimps $\times$37 & DigiKey & $\approx$5.00 (est.) & Not on the board BOM, but needed to plug in the Nano cable and the 16 solenoids. They go in the DigiKey order, so they add no shipping.\\
+    24~V supply & Mean Well LRS-350-24, 24~V 14.6~A & Amazon.ca & 44.53 & 8 coils $\times$ 9.6~W = 76.8~W, so the 120\,\% rule needs at least 92~W. DigiKey.ca no longer sells it, and Mouser has it on backorder.\\
+    \midrule
+    \textbf{Total} & & & \textbf{146.79} & Before tax. Includes 15.00 DigiKey shipping. The Amazon supply ships free.\\
+    \bottomrule
+  \end{xltabular}
+}
+
+Less expensive parts do not always give a less expensive order, because each store charges its own
+shipping. DigiKey and Mouser ship free above 100~CAD, but charge 15~CAD and 20~CAD below that. The
+Amazon-sold listing for the supply ships free. Table~\ref{tab:buy-options} compares five ways to buy
+the full kit (one board, the mating connectors and the supply).
+
+\begin{table}[H]
+  \centering
+  \caption{Total cost of each buying option, including shipping (CAD, before tax)}
+  \label{tab:buy-options}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}rrrX}
+    \toprule
+    \textbf{Option} & \textbf{Parts} & \textbf{Shipping} & \textbf{Total} & \textbf{Problem}\\
+    \midrule
+    1. DigiKey: board and connectors. Amazon: supply (chosen) & 131.79 & 15.00 & 146.79 & None. The connector price is an estimate.\\
+    2. Mouser: everything except the Zener diode. DigiKey: Zener diode & 114.90 & 15.00 & 129.90 & Least expensive on paper, but Mouser has the supply on backorder with a long lead time.\\
+    3. Mouser: board and connectors. DigiKey: Zener diode. Amazon: supply & 114.21 & 35.00 & 149.21 & Three orders, two shipping charges.\\
+    4. Least expensive store for each line (DigiKey, Mouser, LCSC, Amazon) & 101.97 & 35.00 + LCSC & 136.97 + LCSC & Four orders. LCSC shipping and duty are only quoted at checkout.\\
+    5. All DigiKey & -- & -- & -- & Not possible. DigiKey.ca no longer sells the LRS-350-24.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The team chose option~1: the board parts from DigiKey and the supply from Amazon.ca. Option~2 costs
+less, but Mouser has the supply on backorder with a long lead time.
+
+All the board parts in Table~\ref{tab:components} go on a driver board that the team designed in
+KiCad (PCB3, rev C2). It is a 4-layer board, 140.6~mm $\times$ 84~mm, that drives 16 keys.
+Section~\ref{sec:electrical} explains how it works.
+
+During the testing and review phase, the KiCad electrical and design-rule
+checks (ERC and DRC) found 0 errors, and the board matches the schematic. The team then simulated
+the board in LTspice, using a coil that draws more current than the final 0.4~A solenoids, so the
+results are a worst case. When a coil turns off, the MOSFET peaks at 48.6~V, about half its 100~V
+rating. The gate gets 4.87~V, enough to turn the MOSFET fully on. With the final coils, 8 coils on
+at once put 3.2~A through the 10~A fuse. The team also simulated all 8 address settings, and each
+one gives a different I\textsuperscript{2}C address (0x40 to 0x47).
+
+These checks were done on the latest PCB design. No PCB was built, and the parts have not been
+ordered yet. The team plans to review the PCB again over the winter break, so some changes are
+possible. For now, rev C2 is the design.
+
