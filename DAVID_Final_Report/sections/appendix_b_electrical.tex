@@ -72,7 +72,7 @@ follows from Equation~\eqref{eq:A-vh} with $\bar F s = W$:
   v_h = R_h \sqrt{\frac{2\,(W - F_0 s)}{m_{eq}}}
       = 8.33 \sqrt{\frac{2\,(W - 5.6~\text{mJ})}{0.758~\text{kg}}}
 \]
-For the sample coil, $W = 28$~mJ to 57~mJ gives $v_h = 2.0$~m/s to 3.1~m/s.
+For the sample coil, $W = 28$~mJ to 57~mJ gives $v_h = 2.0$~m/s to 3.1~m/s (Figure~\ref{fig:B5}).
 
 \reportfigureS[0.7\linewidth]{A05_hammer_speed_vs_work.png}{Hammer speed at let-off against rod work}{Hammer speed at let-off against the work that the solenoid delivers at the rod. The thick segment is the range from the test unit (28~mJ to 57~mJ). Its upper end reaches the 54.7~mJ needed for 3~m/s}{fig:B5}
 
@@ -92,7 +92,7 @@ MTE~482 (Section~\ref{sec:test-solenoid}).
 \textbf{Problem.} How fast does the plunger reach the key, and is the delay short and repeatable
 enough for playback timing (200~ms limit)?
 
-\textbf{Given} (measured on the test unit, gap $d = 10$~mm). Force-onset delay with zero gap:
+\textbf{Given} (measured on the test unit in the fixture of Figure~\ref{fig:B6}, gap $d = 10$~mm). Force-onset delay with zero gap:
 $t_d = 5.053 \pm 0.15$~ms ($n = 18$). Command to contact with the coil on through impact:
 $t_c = 15.382 \pm 0.27$~ms ($n = 94$). The $\pm$ values are one standard deviation between strikes.
 
@@ -261,7 +261,8 @@ because it blows on a 16-coil firmware fault and clears a reverse connection fas
 \apphead{B.5 MOSFET Selection and Gate Drive}
 
 \textbf{Problem.} Pick a low-side switch for each coil that the PCA9685 can drive directly from
-5~V, that survives the turn-off spike, and that needs no heatsink.
+5~V, that survives the turn-off spike, and that needs no heatsink. Figure~\ref{fig:B8} shows the signal and
+power flow on the board, and Figure~\ref{fig:B9} shows one of its 16 output channels.
 
 \reportfigureS[0.8\linewidth]{A08_board_block_diagram.png}{Driver board (PCB3) block diagram}{Driver board (PCB3) block diagram: signal and power flow. Dashed blocks are off the board}{fig:B8}
 
@@ -350,7 +351,7 @@ IRL540NS. The B360 sees at most 28.8~V in reverse when the MOSFET is on, against
 
 \textbf{Inductance and timing.} $L$ has not been measured. The team uses 71~mH as an estimate, so
 $\tau = 71~\text{mH} / 60~\Omega = 1.2$~ms. With the Zener diode, the current reaches zero 0.8~ms
-after turn-off. With a diode alone, it would take 4.6~ms.
+after turn-off. With a diode alone, it would take 4.6~ms (Figure~\ref{fig:B10}).
 
 \reportfigureS[0.7\linewidth]{A11_clamp_release_current.png}{Coil current after turn-off, diode against Zener clamp}{Coil current after turn-off for the 0.4~A coil, diode clamp against Zener clamp, from the equations above. $L = 71$~mH is an estimate; the time axis scales with $L$}{fig:B10}
 
@@ -404,7 +405,8 @@ parts against their ratings.
 \apphead{B.8 PCB Copper: Track Width, Vias and Clearance}
 
 \textbf{Problem.} Size the copper so that no track heats up by more than 10~$^\circ$C, and space
-the high-voltage nodes far enough apart.
+the high-voltage nodes far enough apart. Figures~\ref{fig:B11} and~\ref{fig:B11b} show the board
+layout.
 
 \reportfigure[0.75\linewidth]{A13_pcb3_render_layers.png}{PCB3 rev C2, 140.6~mm $\times$ 84~mm, 4 layers: 3D render}{fig:B11}
 
@@ -445,7 +447,7 @@ Exposed pads at 51~V to 100~V need 0.5~mm to ground and logic. Nodes within 30~V
 0.25~mm. A custom KiCad design-rule check found 0 violations.
 
 \thispagestyle{plain}
-\reportfigure[0.9\linewidth]{A14_pcb3_schematic.png}{Full PCB3 schematic (rev C2)}{fig:B12}
+\reportfigure[0.9\linewidth]{A14_pcb3_schematic.pdf}{Full PCB3 schematic (rev C2)}{fig:B12}
 
 \apphead{B.9 I\textsuperscript{2}C Bus}
 
@@ -483,7 +485,8 @@ The bus capacitance is an estimate: 10~pF for the Nano plus 60~pF for each board
   \end{tabular}
 \end{table}
 
-Fit the pull-ups on exactly two boards and leave them off the other four.
+Figure~\ref{fig:B13} compares the options. Fit the pull-ups on exactly two boards and leave them
+off the other four.
 
 \reportfigureS[0.7\linewidth]{A15_i2c_pullups.png}{I\textsuperscript{2}C pull-up options for six boards}{I\textsuperscript{2}C pull-up options for six boards (370~pF estimated). Only pull-ups on two boards pass both limits}{fig:B13}
 
@@ -512,7 +515,7 @@ frame $f$. The acrylic board is a 2-D grid of 5~mm cells (90 $\times$ 33). The m
 \end{align*}
 The model runs two cases. Case~(a) is the acrylic board alone, with no heat path to the rail. It is
 conservative, and it gives the design numbers and the limiter. Case~(b) adds a conductive path to
-the aluminum rail along one long edge. It is a sensitivity result only.
+the aluminum rail along one long edge. It is a sensitivity result only. Table~\ref{tab:B7} gives the model inputs.
 
 \begin{table}[H]
   \centering
@@ -550,7 +553,8 @@ because the acrylic does not carry heat between them.
 
 \reportfigureS[0.85\linewidth]{A17_board_temperature_map_acrylic.png}{Acrylic board temperature after the 2-minute hold}{Acrylic board temperature at the end of the 2-minute hold of 8 adjacent keys (cyan outlines), 0.4~A coil, 25~$^\circ$C room. The acrylic does not spread the heat: only the board under the powered solenoids warms}{fig:B15}
 
-\textbf{Results, 2-minute hold (air at 25~$^\circ$C).} In case~(a), the plunger peaks at 42~$^\circ$C and
+\textbf{Results, 2-minute hold (air at 25~$^\circ$C).} Figures~\ref{fig:B14}
+and~\ref{fig:B15} show case~(a). In case~(a), the plunger peaks at 42~$^\circ$C and
 the winding at 66~$^\circ$C. The plunger reaches 45~$^\circ$C after 3.0~min and the winding reaches
 100~$^\circ$C after 7.0~min. This passes, but the margin at the plunger is only 3~K. In case~(b), the
 results are the same to within 0.1~K, because the solenoid rows are more than 30~mm from the rail edge
@@ -580,7 +584,7 @@ hold notes. The per-key budget limiter below is the design for when held notes a
         The 24~V supply and the driver boards are sized for eight.
 \end{itemize}
 
-\textbf{Results, limiter.} With the limiter, two hours of play with 8 adjacent keys asked to stay on
+\textbf{Results, limiter.} Figure~\ref{fig:B16} shows the limiter at work. With the limiter, two hours of play with 8 adjacent keys asked to stay on
 peaked at 44.5~$^\circ$C (plunger) and 68~$^\circ$C (winding). A typical piece (4 notes per second,
 some held notes) got 100\,\% of its requested on-time (Section~\ref{sec:heat-noise}). This used an
 assumed mix of 85\,\% short notes (0.15~s) and 15\,\% held notes (1~s), so it is an estimate. Without
@@ -603,17 +607,23 @@ module, plus the breakout and power wiring: 103 wires with 206 hand-made wire en
 wires with 46 ends. That is 62\,\% fewer wires and 78\,\% fewer wire ends. The counts scale the same
 way to 88 keys (570 against 218 wires).
 
-\textbf{Cost of the electrical parts, 16 keys} (CAD, prices from December~7, 2026):
+\textbf{Cost of the electrical parts, 16 keys.} Table~\ref{tab:C5} in Appendix~C prices both builds.
 \begin{itemize}[itemsep=0pt,topsep=2pt]
-  \item Modules: 79.23~CAD (Adafruit PCA9685 breakout at 14.95~USD, 16 dual-D4184 modules at an
-        estimated 2.00~CAD each, flyback diodes, standoffs, wire).
-  \item PCB3: 64.43~CAD (parts, plus a tenth of a 10-board PCB order).
-  \item Saving: $(79.23 - 64.43)/79.23 = 18.7$\,\%. For the whole piano, that is 475~CAD against
-        387~CAD.
+  \item Modules: 80.11~CAD. 63\,\% of this is what the team paid on Amazon.ca for the PCA9685
+        boards, the modules and the diodes. The rest uses Amazon.ca listing prices.
+  \item PCB3: 108.58~CAD. This is the DigiKey quote for the board parts (82.26~CAD), plus the mating
+        connectors, a tenth of a 10-board PCB order (19.19~CAD, from a quote of US\$136.08 for 10)
+        and the wire.
+  \item Difference: $108.58 - 80.11 = 28.47$~CAD, or 36\,\% more for PCB3. For the six boards, that
+        is about 171~CAD.
 \end{itemize}
 
-\textbf{Result.} PCB3 cuts the hand-made wire ends by about 78\,\% and the cost of the electrical
-parts by about 20\,\%. The cost result depends mostly on the module price, which is an estimate.
-PCB3 costs the same as modules at a module price of 1.07~CAD. It would be 25\,\% less expensive only
-if a module cost 2.42~CAD or more.
+\textbf{Change from the first estimate.} The first estimate put PCB3 at 64.43~CAD and the modules at
+79.23~CAD, so PCB3 seemed about 19\,\% less expensive. It used 100-piece prices for the board parts.
+The DigiKey quote for one board's parts is 82.26~CAD, so the saving does not hold.
+
+\textbf{Result.} PCB3 cuts the hand-made wire ends by 78\,\% but costs 36\,\% more than the module
+build. The module build stays less expensive even if its wire, terminal strips, Dupont ends and
+standoffs were free (50.45~CAD). So the choice of PCB3 rests on reliability and assembly, not on cost
+(Section~\ref{sec:driver-board-cost}).
 

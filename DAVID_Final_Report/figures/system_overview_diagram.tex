@@ -1,0 +1,107 @@
+% Block diagram of the full system (Figure: fig:system-overview).
+% Drawn in TikZ to replace the old 624 x 280 px system_overview.png.
+% Input inside a figure environment: \input{figures/system_overview_diagram}
+% Tinted panels group the blocks into the four parts listed in Section 3.1.
+\definecolor{soInk}{HTML}{1E293B}
+\definecolor{soMuted}{HTML}{475569}
+\definecolor{soPower}{HTML}{D97706}
+\definecolor{soActFill}{HTML}{EFF6FF}\definecolor{soActLine}{HTML}{93C5FD}\definecolor{soActText}{HTML}{1D4ED8}
+\definecolor{soPnoFill}{HTML}{FFFBEB}\definecolor{soPnoLine}{HTML}{FCD34D}\definecolor{soPnoText}{HTML}{B45309}
+\definecolor{soEvaFill}{HTML}{ECFDF5}\definecolor{soEvaLine}{HTML}{6EE7B7}\definecolor{soEvaText}{HTML}{047857}
+\definecolor{soFbkFill}{HTML}{F5F3FF}\definecolor{soFbkLine}{HTML}{C4B5FD}\definecolor{soFbkText}{HTML}{6D28D9}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  blk/.style={draw=soInk, line width=0.7pt, rounded corners=2.5pt, fill=white,
+              font=\sffamily\fontsize{7.5}{8.5}\selectfont, text=soInk, align=center,
+              inner xsep=3pt, inner ysep=2pt, minimum height=0.5cm},
+  blk2/.style={blk, minimum height=0.78cm},
+  flow/.style={draw=soInk, line width=0.7pt, -{Latex[length=1.8mm,width=1.5mm]}},
+  line/.style={draw=soInk, line width=0.7pt},
+  lbl/.style={font=\sffamily\fontsize{6.5}{7.5}\selectfont, text=soMuted, align=center, inner sep=1.5pt},
+  grp/.style={font=\sffamily\bfseries\fontsize{6.5}{7.5}\selectfont, anchor=north west, inner sep=0pt},
+  vdots/.style={draw=soInk, line width=1.1pt, line cap=round, dash pattern=on 0pt off 2.6pt},
+]
+% ------------------------------------------------------------------ top: actuation chain
+% key rows: group 1 (keys 1, 2, ..., 16) and group 6 (keys 81, 82, ..., 88)
+\def\ya{0.0}\def\yb{-0.6}\def\yc{-1.6}
+\def\yd{-3.4}\def\ye{-4.0}\def\yf{-5.0}
+\node[blk]  (midi) at (0.70,-2.5) {MIDI file};
+\node[blk2, minimum width=1.9cm] (plan) at (2.85,-2.5) {Python strike\\planner};
+\node[blk2, minimum width=1.9cm] (nano) at (6.62,-2.5) {Arduino\\Nano Every};
+\node[blk2, minimum width=1.9cm] (pca0) at (9.15,-0.8) {PCA9685 \texttt{0x40}\\keys 1 to 16};
+\node[blk2, minimum width=1.9cm] (pca5) at (9.15,-4.2) {PCA9685 \texttt{0x45}\\keys 81 to 88};
+\foreach \n/\y in {1/\ya, 2/\yb, 16/\yc, 81/\yd, 82/\ye, 88/\yf}{
+  \node[blk, minimum width=2.15cm] (q\n) at (12.00,\y) {IRL540NS MOSFET};
+  \node[blk, minimum width=2.35cm] (s\n) at (14.80,\y) {JF-1039B solenoid};
+  \node[lbl, anchor=west, text=soInk] at (s\n.east) {\n};
+  \draw[flow] (q\n) -- (s\n);
+}
+\node[blk] (psu) at (14.80,1.0) {24\,V supply (LRS-350-24)};
+\draw[flow, draw=soPower] (psu) -- (s1) node[midway, right=1pt, lbl, text=soPower] {24\,V};
+\node[blk] (rod) at (14.80,-5.95) {Push rod};
+\draw[flow] (s88) -- (rod);
+
+% vertical dots for the rows that are not drawn
+\foreach \x in {12.00,14.80}{
+  \draw[vdots] (\x,-0.95) -- (\x,-1.30);
+  \draw[vdots] (\x,-1.98) -- (\x,-3.02);
+  \draw[vdots] (\x,-4.35) -- (\x,-4.70);
+}
+\draw[vdots] (9.15,-1.32) -- (9.15,-1.88);
+\node[lbl] at (9.15,-2.5) {Boards 2 to 5\\(\texttt{0x41} to \texttt{0x44})\\keys 17 to 80};
+\draw[vdots] (9.15,-3.12) -- (9.15,-3.68);
+
+% links
+\draw[flow] (midi) -- (plan);
+\draw[flow] (plan) -- (nano)
+  node[midway, above, lbl] {USB serial} node[midway, below, lbl] {ON/OFF/PING};
+\draw[line] (nano.east) -- (7.85,-2.5);
+\draw[flow] (7.85,-2.5) |- (pca0.west) node[pos=0.25, left, lbl] {I\textsuperscript{2}C};
+\draw[flow] (7.85,-2.5) |- (pca5.west) node[pos=0.25, left, lbl] {I\textsuperscript{2}C};
+\draw[line] (pca0.east) -- (10.50,-0.8);
+\draw[line] (pca5.east) -- (10.50,-4.2);
+\foreach \n in {1,2,16}{\draw[flow] (10.50,-0.8) |- (q\n.west);}
+\foreach \n in {81,82,88}{\draw[flow] (10.50,-4.2) |- (q\n.west);}
+
+% ------------------------------------------------------------------ bottom: piano, evaluation, feedback
+\node[blk2, minimum width=1.1cm] (key) at (14.80,-7.4) {Piano\\key};
+\node[blk2, minimum width=1.1cm, left=0.7cm of key]  (ham)  {Hammer};
+\node[blk2, minimum width=1.0cm, left=0.7cm of ham]  (str)  {String};
+\node[blk2, left=1.15cm of str]  (mic)  {Microphone};
+\node[blk2, left=0.90cm of mic]  (tra)  {basic-pitch\\transcription};
+\node[blk2, left=1.05cm of tra]  (eva)  {Python\\evaluation};
+\node[blk2, left=1.15cm of eva]  (fbk)  {Feedback\\display};
+\node[blk, minimum width=1.3cm] (stu) at ($(fbk)+(0,-1.45)$) {Student};
+
+\draw[flow] (rod) -- (key);
+\draw[flow] (key) -- (ham);
+\draw[flow] (ham) -- (str);
+\draw[flow] (str) -- (mic) node[midway, below, lbl] {Sound};
+\draw[flow] (mic) -- (tra) node[midway, below, lbl] {Audio};
+\draw[flow] (tra) -- (eva) node[midway, below, lbl] {Played\\notes};
+\draw[flow] (eva) -- (fbk) node[midway, below, lbl] {Errors};
+\draw[flow] (fbk) -- (stu);
+\draw[flow] (stu.east) -| (key.south) node[pos=0.25, above, lbl] {Plays keys};
+\draw[flow] (midi.south) |- ($(eva.north |- 0,-4.3)$) node[pos=0.75, above, lbl] {Reference notes} -- (eva.north);
+
+% ------------------------------------------------------------------ group panels (background)
+\begin{scope}[on background layer]
+  % Actuation: planner to push rod, with a notch so the reference-notes line stays outside
+  \filldraw[fill=soActFill, draw=soActLine, line width=0.6pt, rounded corners=4pt]
+    (1.70,1.75) -- (16.50,1.75) -- (16.50,-6.45) -- ($(eva.east |- 0,-6.45)+(0.40,0)$)
+    -- ($(eva.east |- 0,-3.45)+(0.40,0)$) -- (1.70,-3.45) -- cycle;
+  % The piano: key, hammer, string
+  \filldraw[fill=soPnoFill, draw=soPnoLine, line width=0.6pt, rounded corners=4pt]
+    ($(str.west |- 0,-6.62)+(-0.3,0)$) rectangle ($(key.east |- 0,-8.15)+(0.3,0)$);
+  % Evaluation: microphone, transcription, Python evaluation
+  \filldraw[fill=soEvaFill, draw=soEvaLine, line width=0.6pt, rounded corners=4pt]
+    ($(eva.west |- 0,-6.62)+(-0.3,0)$) rectangle ($(mic.east |- 0,-8.15)+(0.3,0)$);
+  % Feedback: display
+  \filldraw[fill=soFbkFill, draw=soFbkLine, line width=0.6pt, rounded corners=4pt]
+    ($(fbk.west |- 0,-6.62)+(-0.2,0)$) rectangle ($(fbk.east |- 0,-8.15)+(0.3,0)$);
+\end{scope}
+\node[grp, text=soActText] at (1.85,1.62) {ACTUATION};
+\node[grp, text=soPnoText] at ($(str.west |- 0,-6.74)+(-0.18,0)$) {THE PIANO (UNCHANGED)};
+\node[grp, text=soEvaText, anchor=north east] at ($(mic.east |- 0,-6.74)+(0.18,0)$) {EVALUATION};
+\node[grp, text=soFbkText] at ($(fbk.west |- 0,-6.74)+(-0.08,0)$) {FEEDBACK};
+\end{tikzpicture}

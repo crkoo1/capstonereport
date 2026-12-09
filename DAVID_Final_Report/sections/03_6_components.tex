@@ -18,8 +18,8 @@ tax, for one board. Appendix~C gives the full bill of materials.
     \textbf{Part} & \textbf{Part number} & \textbf{Supplier} & \textbf{Price} & \textbf{Why the team picked it}\\
     \midrule
 \endhead
-PWM driver (U1) & NXP PCA9685PW,118, TSSOP-28 & DigiKey & 7.20 & 16 channels of 12-bit PWM at 1~kHz over I\textsuperscript{2}C, so one chip runs 16 keys.\\
-    MOSFET $\times$16 (Q1--Q16) & Infineon IRL540NSTRLPBF, D2PAK & DigiKey & 38.14 & Logic level, so it turns fully on from 5~V. Rated 100~V, well above the 48.5~V turn-off spike. About 53~m$\Omega$, so only about 8~mW at 0.4~A and no heatsink.\\
+PWM driver (U1) & NXP PCA9685PW,118, TSSOP-28 \cite{pca9685} & DigiKey & 7.20 & 16 channels of 12-bit PWM at 1~kHz over I\textsuperscript{2}C, so one chip runs 16 keys.\\
+    MOSFET $\times$16 (Q1--Q16) & Infineon IRL540NSTRLPBF, D2PAK \cite{irl540ns} & DigiKey & 38.14 & Logic level, so it turns fully on from 5~V. Rated 100~V, well above the 48.5~V turn-off spike. About 53~m$\Omega$, so only about 8~mW at 0.4~A and no heatsink.\\
     Freewheel diode $\times$16 (D1--D16) & Diodes Inc. B360-13-F, 3~A 60~V Schottky & DigiKey & 10.29 & Carries the coil current when the MOSFET turns off.\\
     Clamp Zener diode $\times$16 (D21--D36) & MCC SMBJ5359B-TP, 24~V & DigiKey & 10.88 & Lets the coil current decay fast, so the key releases quickly for repeated notes. The genuine MCC part was chosen over a less expensive unknown brand because it protects the MOSFET.\\
     TVS diode (D17) & Littelfuse 1.5SMC33A & DigiKey & 1.63 & Clamps voltage spikes on the 24~V rail.\\
@@ -34,7 +34,7 @@ PWM driver (U1) & NXP PCA9685PW,118, TSSOP-28 & DigiKey & 7.20 & 16 channels of 
     \textbf{Board total} & Parts 82.26 + 15.00 shipping & DigiKey & \textbf{97.26} & BOM~V3 price, November~18.\\
     \midrule
     Mating connectors & JST XHP-5 $\times$1, XHP-2 $\times$16, SXH-001T-P0.6 crimps $\times$37 & DigiKey & $\approx$5.00 (est.) & Not on the board BOM, but needed to plug in the Nano cable and the 16 solenoids. They go in the DigiKey order, so they add no shipping.\\
-    24~V supply & Mean Well LRS-350-24, 24~V 14.6~A & Amazon.ca & 44.53 & 8 coils $\times$ 9.6~W = 76.8~W, so the 120\,\% rule needs at least 92~W. DigiKey.ca no longer sells it, and Mouser has it on backorder.\\
+    24~V supply & Mean Well LRS-350-24, 24~V 14.6~A \cite{lrs350} & Amazon.ca & 44.53 & 8 coils $\times$ 9.6~W = 76.8~W, so the 120\,\% rule needs at least 92~W. DigiKey.ca no longer sells it, and Mouser has it on backorder.\\
     \midrule
     \textbf{Total} & & & \textbf{146.79} & Before tax. Includes 15.00 DigiKey shipping. The Amazon supply ships free.\\
     \bottomrule

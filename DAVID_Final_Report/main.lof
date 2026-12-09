@@ -11,28 +11,30 @@
 \contentsline {figure}{\numberline {11}{\ignorespaces FEA stress results for (a) the solenoid strike and (b) the hard key press}}{21}{figure.caption.21}%
 \contentsline {figure}{\numberline {12}{\ignorespaces Overall electrical system: mains and control, 24~V supply, the six driver boards (PCB3) and the solenoids, with one output channel and the 24~V power budget}}{23}{figure.caption.23}%
 \contentsline {figure}{\numberline {13}{\ignorespaces Driver board PCB3 (rev C2)}}{25}{figure.caption.24}%
-\contentsline {figure}{\numberline {14}{\ignorespaces CAD model of the solenoid test fixture}}{26}{figure.caption.25}%
-\contentsline {figure}{\numberline {15}{\ignorespaces Wiring of the solenoid characterization bench test}}{27}{figure.caption.26}%
-\contentsline {figure}{\numberline {16}{\ignorespaces Piano-roll feedback for the synthetic test song: the reference (wide bars) and the notes heard by the microphone (narrow bars)}}{32}{figure.caption.29}%
-\contentsline {figure}{\numberline {17}{\ignorespaces Command-to-contact time against pulse length, with the kinematic model}}{38}{figure.caption.32}%
-\contentsline {figure}{\numberline {18}{\ignorespaces Timing breakdown for soft, medium and loud strikes}}{39}{figure.caption.33}%
-\contentsline {figure}{\numberline {19}{\ignorespaces Timing error of every strike in all seven runs (heard minus planned)}}{46}{figure.caption.37}%
-\contentsline {figure}{\numberline {20}{\ignorespaces Project schedule for MTE~482 (Gantt chart)}}{51}{figure.caption.40}%
-\contentsline {figure}{\numberline {21}{\ignorespaces Key lever: the push rod acts on the sticker line at arm $L_r = c\,L_f$ behind the balance rail}}{62}{figure.caption.45}%
-\contentsline {figure}{\numberline {22}{\ignorespaces Travel ratios from the push rod to the hammer}}{62}{figure.caption.46}%
-\contentsline {figure}{\numberline {23}{\ignorespaces Free body diagrams at the start of the push: (a) the key, with the equivalent action and key load $F_a$, the rod force $F_k$ and the balance rail reaction $N$; (b) the push rod and plunger, with the actuator force $F_0$}}{63}{figure.caption.47}%
-\contentsline {figure}{\numberline {24}{\ignorespaces Hammer speed at let-off against rod work}}{69}{figure.caption.54}%
-\contentsline {figure}{\numberline {25}{\ignorespaces Bench fixture for the striking-speed tests: one solenoid pushes a force sensor across a fixed 10~mm gap (November~16 bench test)}}{70}{figure.caption.55}%
-\contentsline {figure}{\numberline {26}{\ignorespaces Driver board (PCB3) block diagram}}{74}{figure.caption.58}%
-\contentsline {figure}{\numberline {27}{\ignorespaces One of the 16 output channels of the driver board}}{74}{figure.caption.59}%
-\contentsline {figure}{\numberline {28}{\ignorespaces Coil current after turn-off, diode against Zener clamp}}{76}{figure.caption.61}%
-\contentsline {figure}{\numberline {29}{\ignorespaces PCB3 rev C2, 140.6~mm $\times $ 84~mm, 4 layers: 3D render}}{78}{figure.caption.62}%
-\contentsline {figure}{\numberline {30}{\ignorespaces PCB3 rev C2, 140.6~mm $\times $ 84~mm, 4 layers: copper layers}}{78}{figure.caption.63}%
-\contentsline {figure}{\numberline {31}{\ignorespaces Full PCB3 schematic (rev C2)}}{80}{figure.caption.65}%
-\contentsline {figure}{\numberline {32}{\ignorespaces I\textsuperscript {2}C pull-up options for six boards}}{81}{figure.caption.67}%
-\contentsline {figure}{\numberline {33}{\ignorespaces 8 adjacent keys held for 2 minutes, acrylic board}}{83}{figure.caption.69}%
-\contentsline {figure}{\numberline {34}{\ignorespaces Acrylic board temperature after the 2-minute hold}}{83}{figure.caption.70}%
-\contentsline {figure}{\numberline {35}{\ignorespaces The thermal limiter at work, 8 adjacent keys}}{85}{figure.caption.71}%
-\contentsline {figure}{\numberline {36}{\ignorespaces Solenoid mounting board, sheet 1 of 3: views, overall dimensions and notes}}{93}{figure.caption.73}%
-\contentsline {figure}{\numberline {37}{\ignorespaces Solenoid mounting board, sheet 2 of 3: hole table, holes A1 to A35}}{94}{figure.caption.74}%
-\contentsline {figure}{\numberline {38}{\ignorespaces Solenoid mounting board, sheet 3 of 3: hole table, holes A36 to A60}}{95}{figure.caption.75}%
+\contentsline {figure}{\numberline {14}{\ignorespaces CAD model of the solenoid test fixture}}{27}{figure.caption.25}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Wiring of the solenoid characterization bench test}}{28}{figure.caption.26}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Piano-roll feedback for the synthetic test song: the reference (wide bars) and the notes heard by the microphone (narrow bars)}}{33}{figure.caption.29}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Command-to-contact time against pulse length, with the kinematic model}}{39}{figure.caption.32}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Timing breakdown for soft, medium and loud strikes}}{40}{figure.caption.33}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Timing error of every strike in all seven runs (heard minus planned)}}{47}{figure.caption.37}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Project schedule for MTE~482 (Gantt chart)}}{52}{figure.caption.40}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Key lever: the push rod acts on the sticker line at arm $L_r = c\,L_f$ behind the balance rail}}{63}{figure.caption.45}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Travel ratios from the push rod to the hammer}}{63}{figure.caption.46}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Free body diagrams at the start of the push: (a) the key, with the equivalent action and key load $F_a$, the rod force $F_k$ and the balance rail reaction $N$; (b) the push rod and plunger, with the actuator force $F_0$}}{64}{figure.caption.47}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Hammer speed at let-off against rod work}}{70}{figure.caption.54}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Bench fixture for the striking-speed tests: one solenoid pushes a force sensor across a fixed 10~mm gap (November~16 bench test)}}{71}{figure.caption.55}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Driver board (PCB3) block diagram}}{75}{figure.caption.58}%
+\contentsline {figure}{\numberline {27}{\ignorespaces One of the 16 output channels of the driver board}}{75}{figure.caption.59}%
+\contentsline {figure}{\numberline {28}{\ignorespaces Coil current after turn-off, diode against Zener clamp}}{77}{figure.caption.61}%
+\contentsline {figure}{\numberline {29}{\ignorespaces PCB3 rev C2, 140.6~mm $\times $ 84~mm, 4 layers: 3D render}}{79}{figure.caption.62}%
+\contentsline {figure}{\numberline {30}{\ignorespaces PCB3 rev C2, 140.6~mm $\times $ 84~mm, 4 layers: copper layers}}{79}{figure.caption.63}%
+\contentsline {figure}{\numberline {31}{\ignorespaces Full PCB3 schematic (rev C2)}}{81}{figure.caption.65}%
+\contentsline {figure}{\numberline {32}{\ignorespaces I\textsuperscript {2}C pull-up options for six boards}}{82}{figure.caption.67}%
+\contentsline {figure}{\numberline {33}{\ignorespaces 8 adjacent keys held for 2 minutes, acrylic board}}{84}{figure.caption.69}%
+\contentsline {figure}{\numberline {34}{\ignorespaces Acrylic board temperature after the 2-minute hold}}{84}{figure.caption.70}%
+\contentsline {figure}{\numberline {35}{\ignorespaces The thermal limiter at work, 8 adjacent keys}}{86}{figure.caption.71}%
+\contentsline {figure}{\numberline {36}{\ignorespaces Solenoid mounting board, sheet 1 of 3: views, overall dimensions and notes}}{95}{figure.caption.73}%
+\contentsline {figure}{\numberline {37}{\ignorespaces Solenoid mounting board, sheet 2 of 3: hole table, holes A1 to A35}}{96}{figure.caption.74}%
+\contentsline {figure}{\numberline {38}{\ignorespaces Solenoid mounting board, sheet 3 of 3: hole table, holes A36 to A60}}{97}{figure.caption.75}%
+\contentsline {figure}{\numberline {39}{\ignorespaces Project schedule, September to December 2026 (MTE~481)}}{98}{figure.caption.76}%
+\contentsline {figure}{\numberline {40}{\ignorespaces Project schedule, January to April 2027 (MTE~482)}}{99}{figure.caption.77}%

@@ -5,7 +5,8 @@
 Table~\ref{tab:C0} gives the full system bill of materials for 88 keys. It is a rough estimate,
 because the mechanical design is not final. Prices are in CAD, before tax. Items marked
 ``bought'' are in the team's expense sheet (Table~\ref{tab:C4}). Items marked ``quote'' use a store
-price that the team checked. Items marked ``estimate'' use a typical Canadian retail price. The
+price that the team checked. Items marked ``estimate'' use a typical Canadian retail price. USD prices are converted at
+1.41~CAD per USD. The
 other tables give the bill of materials for one driver board (PCB3 rev C2, BOM~V3) and its supply
 (Table~\ref{tab:C1}). The board parts were checked on DigiKey.ca on November~18, 2026, and the
 supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees with the
@@ -43,7 +44,7 @@ supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees 
   \midrule
   \multicolumn{6}{l}{\textit{Electrical}}\\
   Driver-board parts & Board parts subtotal of Table~\ref{tab:C1} & 6 & 82.26 & 493.56 & Quote (DigiKey)\\
-  PCB fabrication & PCB3 rev C2, 4 layers, order of 10 boards & 1 & 100.00 & 100.00 & Estimate\\
+  PCB fabrication & PCB3 rev C2, 4 layers, 10 boards; US\$136.08 before shipping & 1 & 191.87 & 191.87 & Quote\\
   Mating connectors & JST XH housings and crimps for each board & 6 & 5.00 & 30.00 & Estimate\\
   Power supply & Mean Well LRS-350-24 & 1 & 44.53 & 44.53 & Quote (Amazon.ca)\\
   Distribution block & Fused block, one fuse for each board & 1 & 25.00 & 25.00 & Estimate\\
@@ -59,9 +60,9 @@ supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees 
   Microphone & For the feedback system & 1 & 100.00 & 100.00 & Estimate\\
   \midrule
   & & & & \textbf{696.65} & \textbf{Total bought}\\
-  & & & & \textbf{1{,}144.09} & \textbf{Total expected remaining}\\
-  & & & & \textbf{1{,}840.74} & \textbf{Total expected project cost}\\
-  & & & & \textbf{359.26} & \textbf{Remaining budget (2{,}200 CAD)}\\
+  & & & & \textbf{1{,}235.96} & \textbf{Total expected remaining}\\
+  & & & & \textbf{1{,}932.61} & \textbf{Total expected project cost}\\
+  & & & & \textbf{267.39} & \textbf{Remaining budget (2{,}200 CAD)}\\
 \end{longtable}
 }
 
@@ -227,4 +228,64 @@ The team got the Raspberry Pi touchscreen for free, so it is not in the table.
   & & & \textbf{Total spent} & & \textbf{696.65}\\
 \end{longtable}
 }
+
+\subsection*{C.3 Driver Board against an Off-the-Shelf Module Build}
+\addcontentsline{toc}{subsection}{C.3 Driver Board against an Off-the-Shelf Module Build}
+
+Table~\ref{tab:C5} prices the electrical parts for one 16-key group built in two ways. The module
+build is the one the team prototyped: a PCA9685 board, one MOSFET trigger module and one flyback
+diode for each key, terminal strips for 24~V and ground, and hand-made wiring. The wire counts come
+from Appendix~B (Section~B.11), with 0.3~m for each wire. The PCA9685 board, the modules and the
+diodes are priced at what the team paid on Amazon.ca (Table~\ref{tab:C4}). The other module parts are
+Amazon.ca listing prices from December~8, 2026, and the table gives the product number (ASIN) of each
+listing. The PCB3 parts are the DigiKey quote of Table~\ref{tab:C1}.
+
+Both builds leave out three things. The solenoids, the 24~V supply and the Nano are the same in both,
+so they are not counted. Shipping is free for an order of six groups at either store. The PCB quote does not include
+shipping. Labour is not counted.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm}rrr>{\raggedright\arraybackslash}p{5.4cm}}
+  \caption{Electrical parts for one 16-key group: module build against PCB3 (CAD, before tax)}\label{tab:C5}\\
+  \toprule
+  \textbf{Item} & \textbf{Qty} & \textbf{Unit} & \textbf{Total} & \textbf{Source}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Item} & \textbf{Qty} & \textbf{Unit} & \textbf{Total} & \textbf{Source}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{5}{l}{\textit{Module build (Amazon.ca)}}\\
+  PCA9685 16-channel PWM board & 1 & 11.30 & 11.30 & Bought: 2 for 22.59 (Table~\ref{tab:C4})\\
+  MOSFET trigger module, 15~A, 5--36~V & 16 & 1.92 & 30.72 & Bought: 10 for 19.20\\
+  Flyback diode SR560, 5~A 60~V & 16 & 0.527 & 8.43 & Bought: 30 for 15.81\\
+  Barrier strip, 12 positions, dual row & 2 & 1.88 & 3.76 & Listing B077D69TSD (10-pack)\\
+  Inline fuse holder with 10~A fuse & 1 & 2.40 & 2.40 & Listing B07WVXWDXL: 10 for 23.99\\
+  Signal wire, 22~AWG (37 wires) & 11.1~m & 0.569 & 6.32 & Listing B09BFFJRST: 45~m for 25.59\\
+  Power wire, 18~AWG (34 wires) & 10.2~m & 0.650 & 6.63 & Listing B0BNKB8P4B: 2 $\times$ 50~m for 64.99\\
+  Dupont female ends, pin and housing & 37 & 0.068 & 2.52 & Listing B0BX69X62W: about 310 for 20.97\\
+  M3 standoff, screw and nut & 36 & 0.223 & 8.03 & Listing B0DBHFYLJT: 60 sets for 13.39\\
+  \textbf{Module build subtotal} & & & \textbf{80.11} & \\
+  \midrule
+  \multicolumn{5}{l}{\textit{PCB3 (DigiKey)}}\\
+  Board parts, BOM~V3 & 1 & 82.26 & 82.26 & Quote (Table~\ref{tab:C1})\\
+  Mating connectors and crimps & 1 & 5.00 & 5.00 & Estimate (Table~\ref{tab:C1})\\
+  Bare PCB, a tenth of a 10-board order & 1 & 19.19 & 19.19 & Quote (Table~\ref{tab:C0})\\
+  Signal wire, 22~AWG (5 wires) & 1.5~m & 0.569 & 0.85 & Same listing as above\\
+  Power wire, 18~AWG (2 wires) & 0.6~m & 0.650 & 0.39 & Same listing as above\\
+  M3 standoff, screw and nut & 4 & 0.223 & 0.89 & Same listing as above\\
+  \textbf{PCB3 subtotal} & & & \textbf{108.58} & \\
+  \midrule
+  \textbf{Difference, PCB3 minus modules} & & & \textbf{28.47} & PCB3 costs 36\,\% more\\
+\end{longtable}
+}
+
+Most of the difference is in the switching parts. On PCB3, the 16 MOSFETs and 32 diodes cost
+59.31~CAD at DigiKey. The 16 modules and 16 diodes cost 39.15~CAD on Amazon.ca. The module build
+stays less expensive even if its wire, strips, Dupont ends and standoffs were free (50.45~CAD). If
+the board parts came from Mouser, with the Zener diodes from DigiKey (Table~\ref{tab:C2}), PCB3 would
+cost 92.32~CAD, which is 12.21~CAD more than the modules. Section~\ref{sec:driver-board-cost}
+explains why the team accepts the higher cost of PCB3.
 

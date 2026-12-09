@@ -184,9 +184,9 @@ One note gets from the computer to a key as follows:
   \item \textbf{I\textsuperscript{2}C bus:} the Nano talks to the driver boards over
         I\textsuperscript{2}C (SDA, SCL). Each board has its own address, set by solder jumpers
         (0x40 to 0x45).
-  \item \textbf{PCA9685:} each board has one PCA9685, a 16-channel PWM chip. It gives every key
+  \item \textbf{PCA9685:} each board has one PCA9685, a 16-channel PWM chip \cite{pca9685}. It gives every key
         its own 12-bit PWM output at about 1~kHz, so the power of each key can be set separately.
-  \item \textbf{MOSFET:} each PCA9685 output drives the gate of an IRL540NS logic-level MOSFET
+  \item \textbf{MOSFET:} each PCA9685 output drives the gate of an IRL540NS logic-level MOSFET \cite{irl540ns}
         through a 220~$\Omega$ resistor. The MOSFET switches the low side of the coil.
   \item \textbf{24~V solenoid:} the coil pulls in, and the push rod lifts the back of the key
         (Section~\ref{sec:mechanical}).
@@ -205,8 +205,8 @@ wire ends to crimp, screw or solder drops from 206 to 46, or 78\,\% fewer. Fewer
 connections mean less assembly time and fewer places for a wire to come loose.
 
 Each board drives 16 keys, so six boards give 96 outputs for the 88 keys. The board is
-140.6~mm $\times$ 84~mm, with 4 layers (Figure~\ref{fig:pcb3}). It also made the electrical parts
-about 20\,\% less expensive than the module build (Appendix~B, Section~B.11).
+140.6~mm $\times$ 84~mm, with 4 layers (Figure~\ref{fig:pcb3}). It costs more than a module build
+for the same 16 keys. Section~\ref{sec:driver-board-cost} explains why the team accepts this.
 
 \reportfigure[0.7\linewidth]{pcb3_photo.png}{Driver board PCB3 (rev C2)}{fig:pcb3}
 
@@ -240,10 +240,43 @@ The board also has these safety parts:
 \end{itemize}
 Figure~\ref{fig:B12} in Appendix~B (Section~B.8) gives the full schematic of the board.
 
+\subsubsection{Driver Board Cost against Off-the-Shelf Modules}
+\label{sec:driver-board-cost}
+
+PCB3 is not the least expensive way to drive the solenoids. For one 16-key group, the board parts,
+the mating connectors and a tenth of a 10-board PCB order cost 108.58~CAD at the DigiKey and
+fabrication quotes. The module
+build that the team prototyped (a PCA9685 board, 16 MOSFET trigger modules, 16 flyback diodes and
+the wiring) costs 80.11~CAD at Amazon.ca prices (Appendix~C, Table~\ref{tab:C5}). So PCB3 costs
+28.47~CAD, or 36\,\%, more for each group. For the six boards, that is about 171~CAD, or 9\,\% of the
+expected project cost. The team accepts this for three reasons:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+  \item \textbf{Reliability.} Every hand-made wire end is a place where a connection can come
+        loose. PCB3 removes 160 of the 206 hand-made wire ends in each group, or 880 for the whole
+        piano. The solenoids plug into locking JST connectors instead of screw terminals, and the
+        signals run in copper instead of on Dupont pins. Screw terminals and Dupont pins can work
+        loose as the solenoid strikes shake the piano. The channel order is also fixed in copper.
+        With hand wiring, the order depends on how each wire was connected. During bench setup, a
+        firmware map that did not match the wiring kept a solenoid energized until it became hot
+        (Section~\ref{sec:recommendations}).
+  \item \textbf{Assembly time.} The team has 880 fewer wire ends to cut, strip, crimp and screw
+        down. The 118 parts on each board still have to be soldered, but this is done once on the
+        bench, where each joint can be inspected. Each board can also be tested before it is
+        installed.
+  \item \textbf{Protection.} Every channel has a gate pull-down and a Zener clamp that makes the
+        coil current fall 2.7 times faster. Each board also has a fuse, a TVS diode and an
+        output-enable pull-up that keeps all outputs off at start-up (Section~\ref{sec:driver-board}).
+        The product sheet of the module lists none of these, so a module build would need extra
+        parts and wiring to match.
+\end{itemize}
+For the team, these reasons matter more than the price difference. The difference also depends on
+the supplier. With the board parts from Mouser (Appendix~C, Table~\ref{tab:C2}), the difference would fall to
+12.21~CAD.
+
 \subsubsection{Solenoid}
 \label{sec:solenoid}
 
-The design uses the JF-1039B push--pull solenoid, rated for 24~V and 0.4~A with a 10~mm stroke.
+The design uses the JF-1039B push--pull solenoid, rated for 24~V and 0.4~A with a 10~mm stroke \cite{jflisting}.
 The supplier lists the coil at 60~$\Omega$, so:
 \begin{equation}
   I = \frac{V}{R} = \frac{24~\text{V}}{60~\Omega} = 0.4~\text{A}, \qquad
@@ -322,9 +355,9 @@ wgndheavy/.style={draw=wiregnd, line width=1.7pt}
 \node[modsub, above] at (3.0, 2.46) {\texttt{USB}};
 \node[modsub, below] at (3.0, 2.34) {115200};
 % --- 2. ARDUINO NANO EVERY ---
-\draw[module] (3.7, -0.3) rectangle (7.1, 4.35);
-\node[modtitle] at (5.4, 3.96) {Arduino Nano Every};
-\node[modsub] at (5.4, 3.56) {(ATmega4809)};
+\draw[module] (3.7, -0.3) rectangle (7.1, 4.85);
+\node[modtitle] at (5.4, 4.30) {Arduino\\Nano Every};
+\node[modsub] at (5.4, 3.58) {(ATmega4809)};
 \node[pinlbl, right] at (3.78, 2.4) {USB};
 % Right-side pins on Arduino
 \node[pinlbl, left] at (7.02, 3.1) {5V};
@@ -470,7 +503,7 @@ a fixed pulse of at least 16~ms with the strength set by PWM duty
 \subsubsection{Power Supply and Budget}
 \label{sec:power-supply}
 
-The 24~V for the driver boards comes from a Mean Well LRS-350-24 (24~V, 14.6~A, 350~W). The host
+The 24~V for the driver boards comes from a Mean Well LRS-350-24 (24~V, 14.6~A, 350~W) \cite{lrs350}. The host
 computer uses its own USB-C supply from a different power outlet. The Nano and the PCA9685 logic run
 on 5~V from the USB port of the host. So the solenoids never share a supply with the logic, and the
 coil switching noise cannot reset the controller.

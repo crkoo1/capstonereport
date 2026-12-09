@@ -1,0 +1,35 @@
+% =====================================================================
+% Appendix E: Gantt Chart
+% Two landscape pages, one for each term, at the same scale.
+% The charts are figures/gantt_2026.pdf and figures/gantt_2027.pdf.
+% To change the schedule: edit figures/gantt_chart_full.tex (the master
+% chart), run "python3 split_gantt.py" in the figures folder, then run
+% pdflatex on gantt_2026.tex and gantt_2027.tex and rebuild the report.
+% =====================================================================
+\newlength{\ganttheight}
+\setlength{\ganttheight}{5.0in}
+
+\clearpage
+\begin{landscape}
+\section*{Appendix E: Gantt Chart}
+\addcontentsline{toc}{section}{Appendix E: Gantt Chart}
+
+Figure~\ref{fig:gantt-2026} covers September to December 2026 (MTE~481) and
+Figure~\ref{fig:gantt-2027} covers January to April 2027 (MTE~482). Both list the same tasks, with
+the owner, dates, duration, percentage complete and dependencies of each.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=\ganttheight]{figures/gantt_2026.pdf}%
+  \caption{Project schedule, September to December 2026 (MTE~481)}
+  \label{fig:gantt-2026}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=\ganttheight]{figures/gantt_2027.pdf}%
+  \caption{Project schedule, January to April 2027 (MTE~482)}
+  \label{fig:gantt-2027}
+\end{figure}
+\end{landscape}
