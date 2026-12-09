@@ -3,10 +3,11 @@
 \addcontentsline{toc}{section}{Appendix D: Engineering Drawings}
 
 This appendix contains the engineering drawings that are complete at the time of this report.
-At this time, one detailed part drawing is complete: the solenoid mounting board
-(Figures~\ref{fig:drw-board-1} to~\ref{fig:drw-board-3}). The mounting board is the main custom
-part of the actuation module, because it sets the position of each solenoid under its key. Thus
-the team made this drawing first.
+At this time, one detailed part drawing and one assembly drawing are complete: the solenoid
+mounting board (Figures~\ref{fig:drw-board-1} to~\ref{fig:drw-board-3}) and the solenoid stack
+subassembly that mounts on it (Figures~\ref{fig:drw-stack-1} to~\ref{fig:drw-stack-3}). The
+mounting board is the main custom part of the actuation module, because it sets the position of
+each solenoid under its key. Thus the team made this drawing first.
 
 The mounting board is a laser-cut acrylic plate, 450~mm $\times$ 167~mm $\times$ 5~mm. Each
 solenoid uses two mounting holes, so the 60 holes carry 30 solenoids, in two staggered rows. One
@@ -16,10 +17,19 @@ and~3 give the hole table: the $X$ and $Y$ position of each of the 60 holes of 4
 measured from the datum at the lower-left corner of the board. The laser cutter uses the 1:1 DXF
 file that the drawing references, so the drawing is the inspection reference for the cut part.
 
-The other drawings are not complete yet. These are the assembly drawing of one module (mounting
-board, solenoids, push rods and rail), the detail drawing of the push rod and the drawing of the
-rail supports. The team will make these drawings during the pilot build in MTE~482, when the rest
-gap and the rail deflection are measured on the test piano (Section~\ref{sec:mechanical}).
+The assembly drawing, DAVID-ASM-000, gives the solenoid stack subassembly: the 30 JF-1039B
+solenoids, the mounting board and the 60 M4~$\times$~8 screws that hold them, with 15 upper and 15
+lower push rods for the two staggered rows. Sheet~1 gives the isometric view of the assembled
+stack, the bill of materials and the assembly notes. Sheet~2 gives the exploded view of one upper
+and one lower solenoid assembly, which shows the order in which the push rod, the coupler and the
+solenoid go together. Sheet~3 gives the exploded view of the full stack on the board and locates
+the 60 screws. The dimensions on these sheets are for reference, and the part drawings remain the
+inspection reference.
+
+The other drawings are not complete yet. These are the detail drawing of the push rod and the
+drawing of the rail supports. The team will make these drawings during the pilot build in MTE~482,
+when the rest gap and the rail deflection are measured on the test piano
+(Section~\ref{sec:mechanical}).
 
 \newcommand{\drawingpage}[3]{%
   \begin{figure}[H]
@@ -33,4 +43,18 @@ gap and the rail deflection are measured on the test piano (Section~\ref{sec:mec
 \drawingpage{2}{Solenoid mounting board, sheet 2 of 3: hole table, holes A1 to A35}{fig:drw-board-2}
 \clearpage
 \drawingpage{3}{Solenoid mounting board, sheet 3 of 3: hole table, holes A36 to A60}{fig:drw-board-3}
+
+\newcommand{\stackpage}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.97\linewidth,page=#1]{figures/solenoid_stack_subassembly.pdf}}%
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+\clearpage
+\stackpage{1}{Solenoid stack subassembly (DAVID-ASM-000), sheet 1 of 3: assembled view, bill of materials and notes}{fig:drw-stack-1}
+\stackpage{2}{Solenoid stack subassembly, sheet 2 of 3: exploded view of one upper and one lower solenoid assembly}{fig:drw-stack-2}
+\clearpage
+\stackpage{3}{Solenoid stack subassembly, sheet 3 of 3: exploded view of the stack on the mounting board}{fig:drw-stack-3}
 

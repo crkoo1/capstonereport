@@ -4,28 +4,29 @@
 \subsection{Actuation Options}
 \label{sec:actuation-options}
 
-The team considered four concepts that physically play an upright piano's keys. Concepts 1 and 2 are internal: the actuators are inside the piano case. Concepts 3 and 4 are external: the actuators press the keys from above, as a human player does.
+The team considered four concepts that physically play an upright piano's keys. Concepts 1 and 2 are internal: the actuators are inside the piano case. They use different types of actuator: Concept 1 is electromagnetic and Concept 2 is pneumatic. Concepts 3 and 4 are external: the actuators press the keys from above, as a human player does.
 
 Concept 1, as shown in Figure~\ref{fig:concept1}, puts one solenoid under each key, inside the piano. The solenoid pushes the key tail up, lowering the front of the key in the same motion as a human key press. Player pianos already use solenoids under the keys of acoustic pianos \cite{us7238868}. Because the mechanism is fully internal, the student plays the piano with no added friction. The keys move visibly during playback, which helps the student memorize and visualize a passage. With one solenoid for each of the 88 keys, the system can play any piece, including pieces that two human hands cannot play. The main disadvantage is the number of solenoids needed. A full piano needs 88 solenoids, each capable of supplying enough force.
 
 \reportfigure{concept1.png}{Concept 1: solenoid on the key tail}{fig:concept1}
 
-Concept 2, as shown in Figure~\ref{fig:concept2}, also uses one internal solenoid for each key,
-but the solenoid pushes the wippen directly. In an upright action, the key lifts the wippen and
-the wippen drives the hammer to the string, so Concept 2 skips the key and acts on the wippen
-only. Because the solenoid does not have to lift the mass of the key or overcome the friction
-at the balance rail and front rail pins, it needs less force. Thus the solenoids can be smaller,
-less expensive and quieter than in Concept 1, and the system can still play any piece. But this
-design has two important disadvantages. First, the keys do not move during playback: the student
-hears each note, but must find the keys alone. The need statement asks for guidance that shows
-the student how a piece is played, so the visible key motion of Concept 1 is the physical
-demonstration that makes a retrofit better than an app. Without it, Concept 2 gives little more
-than an audio recording. Second, Concept 2 is more difficult to install. The wippen is deep
-inside the action, between the key and the hammer, and its position changes from one piano model
-to another. Concept 1 acts on the key tail, which is easier to reach and gives a more consistent
-mounting position.
+Concept 2, as shown in Figure~\ref{fig:concept2}, replaces the electric actuator with air. A small
+rubber bellows sits under each key tail. It is fed by a hose from a valve block and a compressor in
+the bottom of the piano. To play a note, the key's valve opens and air at regulated pressure fills
+the bellows. The bellows expands, lifts the key tail and drives the normal action. When the valve
+closes, the bellows vents and collapses, and the key returns under its own weight. Early player
+pianos also drove their actions with air bellows, so the principle is proven. Each valve only
+switches the air on and off. The force comes from the air pressure on the bellows, so one regulator
+sets the strike force for every key at once. This gives a smooth range of dynamics and a high peak
+force. A held note only keeps the bellows inflated, so no coil heats up at the key. The keys also
+move visibly, as in Concept 1. But Concept 2 has three important disadvantages. First, it needs a
+compressor, a pressure regulator, 88 valves and 88 hoses, which add cost and take up space under
+the keys. Second, it is harder to install and maintain: every hose joint can leak, and the rubber
+bellows wear with use. Third, the compressor is noisy in a practice room, and air compresses, so
+each strike is delayed by an amount that depends on hose length and supply pressure. That makes
+repeatable timing harder to achieve.
 
-\reportfigure{concept2.png}{Concept 2: solenoid on the wippen}{fig:concept2}
+\reportfigure{concept2.png}{Concept 2: air bellows under the key tail}{fig:concept2}
 
 Concept 3, as shown in Figure~\ref{fig:concept3}, is a gantry that moves left and right above the
 keyboard. Its actuators press the keys from above, as a human hand does. This concept can show
@@ -87,46 +88,50 @@ score.
   \small
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}cCCCC}
     \toprule
-    \textbf{Criterion} & \textbf{Weight} & \textbf{Concept 1: Key-tail solenoid} & \textbf{Concept 2: Wippen solenoid} & \textbf{Concept 3: Gantry fingers} & \textbf{Concept 4: Plunger frame}\\
+    \textbf{Criterion} & \textbf{Weight} & \textbf{Concept 1: Key-tail solenoid} & \textbf{Concept 2: Air bellows} & \textbf{Concept 3: Gantry fingers} & \textbf{Concept 4: Plunger frame}\\
     \midrule
     Student playability & 40 & 100 & 100 & 30 & 1\\
-    Cost & 20 & 60 & 65 & 90 & 50\\
+    Cost & 20 & 60 & 40 & 90 & 50\\
     Design for assembly & 20 & 40 & 20 & 70 & 80\\
-    Reliability & 10 & 90 & 90 & 50 & 90\\
-    Actuation strength & 10 & 70 & 60 & 80 & 80\\
+    Reliability & 10 & 90 & 50 & 50 & 90\\
+    Actuation strength & 10 & 70 & 90 & 80 & 80\\
     \midrule
-    \textbf{Weighted total} & & \textbf{7,600} & \textbf{7,200} & \textbf{5,700} & \textbf{4,340}\\
+    \textbf{Weighted total} & & \textbf{7,600} & \textbf{6,600} & \textbf{5,700} & \textbf{4,340}\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 The two internal concepts received the full score for student playability, because the student
-never has to set up or remove equipment. Concept 3 received 30, because the student must move
+never has to set up or remove equipment. In Concept 2, the deflated bellows sits below the key and
+adds no force. Concept 3 received 30, because the student must move
 the gantry away before each practice. Concept 4 received 1, the lowest score on the scale, because the frame covers the
 keyboard. For cost, Concept 3 scored highest (90), because one gantry with a few actuators
-replaces one actuator for each key. Concept 2 scored 65 and Concept 1 scored 60, because the
-wippen needs a smaller solenoid than the key tail. Concept 4 scored 50, because the large frame
-and the 88 plungers add cost.
+replaces one actuator for each key. Concept 1 scored 60. Concept 4 scored 50, because the large frame
+and the 88 plungers add cost. Concept 2 scored 40, because it still needs one valve for each key
+and adds a compressor, a regulator and 88 hoses.
 
 The external concepts scored highest for design for assembly (80 and 70), because they sit on
 or in front of the piano. Concept 1 scored 40, because each solenoid must be aligned under a key
-tail inside the piano. Concept 2 scored 20, because each actuator must reach the wippen inside
-the action, and this position changes from one piano model to another. For reliability,
-Concepts 1, 2 and 4 each scored 90: each uses one fixed actuator for each key and has no large
+tail inside the piano. Concept 2 scored 20, because each bellows must be aligned in the same way
+and an air hose must also be routed and leak-tested for every key. For reliability,
+Concepts 1 and 4 each scored 90: each uses one fixed electric actuator for each key and has no large
 moving structure. Concept 3 scored 50, because its gantry travels the full keyboard and has more
-parts that wear. For actuation strength, Concepts 3 and 4 scored 80, because they press the key
-tops as a human finger does. Concept 1 scored 70 and Concept 2 scored 60, because the smaller
-wippen solenoid gives less margin for loud notes.
+parts that wear. Concept 2 also scored 50, because hose joints can leak, the rubber bellows fatigue
+and the compressor needs maintenance. For actuation strength, Concept 2 scored 90, because the
+regulator sets the force smoothly and air gives a high peak force. Concepts 3 and 4 scored 80,
+because they press the key tops as a human finger does. Concept 1 scored 70.
 
-Concept 1 has the highest weighted total (7,600), followed by Concept 2 (7,200), Concept 3
+Concept 1 has the highest weighted total (7,600), followed by Concept 2 (6,600), Concept 3
 (5,700) and Concept 4 (4,340). The two external concepts lose mainly on student playability, the
-criterion with the highest weight. The 400-point lead of Concept 1 over Concept 2 comes from three
-criteria. Design for assembly adds 400 points and actuation strength adds 100 points. Cost takes
-away 100 points. The matrix does not score teaching value, so it does not count the visible key
-motion of Concept 1, which Concept 2 does not have. The real difference between the two internal
-concepts is therefore larger than the matrix shows.
+criterion with the highest weight. The two internal concepts tie on playability, so the
+1,000-point lead of Concept 1 over Concept 2 comes from the other four criteria. Cost, design for
+assembly and reliability each add 400 points, and actuation strength takes away 200 points. The
+matrix also does not score noise. The compressor of Concept 2 would be heard during practice, so
+the real difference between the two internal concepts is larger than the matrix shows.
 
-The team therefore selected Concept 1, the key-tail solenoid, as the actuation mechanism. In the
+The team therefore selected Concept 1, the key-tail solenoid, as the actuation mechanism.
+Concept 2 offered smoother dynamics and no coil heating, but its compressor, hoses and leak points
+made it more expensive and harder to build and maintain. In the
 selected design, one push solenoid sits under each key, inside the piano. When the system plays a
 note, the solenoid pushes the key tail up. This lowers the front of the key and drives the normal
 piano action, so the hammer strikes the string and the key moves as it does when a human plays.
@@ -175,7 +180,7 @@ feedback (20\,\%), cost (10\,\%) and scalability (10\,\%). Invasiveness has the 
 because it is the playability constraint: a sensor must not change how the piano feels. Timing
 feedback and key and note feedback each carry 20\,\%, because together they are the three feedback
 objectives in Table~\ref{tab:objectives}. Cost and scalability carry 10\,\% each, because the cost
-objective is easy to meet with any option (the budget is far below 12{,}000~CAD), but the option
+objective is easy to meet with any option (the budget is far below \$12{,}000~CAD), but the option
 must still extend to 88 keys. Table~\ref{tab:sensing-scale} gives the scale. Each score follows the
 strengths and weaknesses in Section~\ref{sec:sensing-options}.
 
@@ -191,7 +196,7 @@ strengths and weaknesses in Section~\ref{sec:sensing-options}.
     Invasiveness & Adds parts to every key and to the action & Adds light parts at the key surfaces & Attaches nothing to the keys or the action\\
     Timing feedback & Cannot time a note within 125~ms & Times a note within about 20~ms & Times a note within 1~ms\\
     Key and note feedback & Senses touch only & Identifies the notes, but not the key speed & Identifies each key and its speed\\
-    Cost & Over 1{,}000~CAD for 88 keys & About 300~CAD for 88 keys & Under 100~CAD for 88 keys\\
+    Cost & Over \$1{,}000~CAD for 88 keys & About \$300~CAD for 88 keys & Under \$100~CAD for 88 keys\\
     Scalability & Parts and alignment grow with every key & One extra part for every few keys & One device serves all 88 keys\\
     \bottomrule
   \end{tabularx}

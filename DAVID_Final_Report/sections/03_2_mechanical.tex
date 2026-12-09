@@ -12,12 +12,13 @@ each dynamic level needs, the actuator force check and the structural verificati
 
 The team chose a linear solenoid because a key press is a short, straight push. A solenoid gives
 this motion directly, with no linkages, it responds in milliseconds, and PWM can control its
-strike force. Commercial player pianos already drive keys with PWM-controlled solenoids
+strike force. A pneumatic bellows (Concept 2) could also make this push, but it needs a compressor
+and an air line for every key, while a solenoid needs only a wire. Commercial player pianos already drive keys with PWM-controlled solenoids
 \cite{us5756910}. The team selected the JF-1039B open-frame push--pull solenoid, rated for 25~N
 with a 10~mm stroke at 24~V and 0.4~A \cite{jflisting,jfreceipt}. Its stroke is longer than the
 6.1~mm of travel that the design needs, and its spring return restores the rest gap after each
 strike. Its small body lets 88 units fit in two rows under the keys, and it costs approximately
-5.87~CAD for each key \cite{jfreceipt}. Another builder used the same 24~V JF-1039B under each
+\$5.87~CAD for each key \cite{jfreceipt}. Another builder used the same 24~V JF-1039B under each
 key of an acoustic piano and found it strong enough to play each key loudly without overheating
 \cite{switzer}. The 24~V supply is below the 30~V safety threshold.
 
@@ -250,7 +251,8 @@ design does not fix the span yet, so the team assumes 400~mm. The worst case is 
 \end{equation}
 This is slightly more than the 0.1~mm limit, so the 400~mm span with the weaker axis does not pass.
 For a fixed total load, the deflection grows with $L^3$. A third screw point that cuts the span to
-300~mm gives $0.12 \times (300/400)^3 \approx 0.05$~mm, which passes. Orienting the stronger axis
+300~mm gives $0.12 \times (300/400)^3 \approx 0.05$~mm, which passes. The design therefore uses
+three screw points, so the span is 300~mm. Orienting the stronger axis
 against the load would also help. The team will measure the loaded deflection at the actual rail
 supports on the installed rail during the pilot build.
 

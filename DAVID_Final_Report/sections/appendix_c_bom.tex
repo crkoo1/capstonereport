@@ -6,11 +6,11 @@ Table~\ref{tab:C0} gives the full system bill of materials for 88 keys. It is a 
 because the mechanical design is not final. Prices are in CAD, before tax. Items marked
 ``bought'' are in the team's expense sheet (Table~\ref{tab:C4}). Items marked ``quote'' use a store
 price that the team checked. Items marked ``estimate'' use a typical Canadian retail price. USD prices are converted at
-1.41~CAD per USD. The
+\$1.41~CAD per USD. The
 other tables give the bill of materials for one driver board (PCB3 rev C2, BOM~V3) and its supply
 (Table~\ref{tab:C1}). The board parts were checked on DigiKey.ca on November~18, 2026, and the
 supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees with the
-146.79~CAD in Section~\ref{sec:components}.
+\$146.79~CAD in Section~\ref{sec:components}.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -102,7 +102,7 @@ supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees 
   & & & \textbf{Board parts subtotal} & & & \textbf{82.26}\\
   \midrule
   -- & 1 + 16 + 37 & XHP-5, XHP-2, SXH-001T-P0.6 & JST mating housings and crimps (estimate) & DigiKey & & 5.00\\
-  -- & & & Shipping (order under 100~CAD) & DigiKey & & 15.00\\
+  -- & & & Shipping (order under \$100~CAD) & DigiKey & & 15.00\\
   PSU & 1 & LRS-350-24 & 24~V 350~W supply, free shipping & Amazon.ca & 44.53 & 44.53\\
   \midrule
   & & & \textbf{Total, before tax} & & & \textbf{146.79}\\
@@ -123,7 +123,7 @@ supply on Amazon.ca on December~7, 2026. The total of Table~\ref{tab:C1} agrees 
 
 The team priced the same BOM at Mouser.ca and LCSC on November~18, 2026, the same day as DigiKey.
 Table~\ref{tab:C2} gives the cost of each line at each store. LCSC prices are in USD, converted at
-1.41~CAD per USD. The notes mark lines that are not the exact BOM part, or that must be bought in a
+\$1.41~CAD per USD. The notes mark lines that are not the exact BOM part, or that must be bought in a
 larger quantity than needed.
 
 {\footnotesize
@@ -162,9 +162,9 @@ larger quantity than needed.
 \end{longtable}
 }
 
-On parts alone, Mouser is 27.14~CAD less expensive than DigiKey. LCSC would be less expensive still
-if not for the fuse holder, which it only sells in a lot of 71 (52.93~CAD). Without that line, LCSC
-comes to 46.09~CAD. But parts are only part of the cost. Table~\ref{tab:C3} adds the Zener diode,
+On parts alone, Mouser is \$27.14~CAD less expensive than DigiKey. LCSC would be less expensive still
+if not for the fuse holder, which it only sells in a lot of 71 (\$52.93~CAD). Without that line, LCSC
+comes to \$46.09~CAD. But parts are only part of the cost. Table~\ref{tab:C3} adds the Zener diode,
 the mating connectors, the 24~V supply and shipping for each way of placing the order.
 
 \begin{table}[H]
@@ -178,13 +178,13 @@ the mating connectors, the 24~V supply and shipping for each way of placing the 
     \midrule
     1. DigiKey: board and connectors. Amazon.ca: supply (chosen) & 131.79 & 15.00 & 146.79 & None. J1 was on backorder until December~3.\\
     2. Mouser: everything except the Zener diode. DigiKey: Zener diode & 114.90 & 15.00 & 129.90 & Mouser has the supply on backorder with a long lead time.\\
-    3. Mouser: board and connectors. DigiKey: Zener diode. Amazon.ca: supply & 114.21 & 35.00 & 149.21 & Two shipping charges. 2.42~CAD more than order~1.\\
+    3. Mouser: board and connectors. DigiKey: Zener diode. Amazon.ca: supply & 114.21 & 35.00 & 149.21 & Two shipping charges. \$2.42~CAD more than order~1.\\
     4. LCSC: board. Amazon.ca: supply & 143.55 & $\approx$35--56 (est.) + duty & $\approx$179--200 & Fuse holder minimum 71, Zener diode is not the MCC part, connectors not priced.\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Order~2 is 16.89~CAD less expensive than order~1, but it depends on a supply that Mouser cannot ship.
+Order~2 is \$16.89~CAD less expensive than order~1, but it depends on a supply that Mouser cannot ship.
 Of the orders that the team can place now, order~1 is the least expensive. So the board parts and
 connectors come from DigiKey, and the supply comes from Amazon.ca (Section~\ref{sec:components}).
 
@@ -283,9 +283,9 @@ shipping. Labour is not counted.
 }
 
 Most of the difference is in the switching parts. On PCB3, the 16 MOSFETs and 32 diodes cost
-59.31~CAD at DigiKey. The 16 modules and 16 diodes cost 39.15~CAD on Amazon.ca. The module build
-stays less expensive even if its wire, strips, Dupont ends and standoffs were free (50.45~CAD). If
+\$59.31~CAD at DigiKey. The 16 modules and 16 diodes cost \$39.15~CAD on Amazon.ca. The module build
+stays less expensive even if its wire, strips, Dupont ends and standoffs were free (\$50.45~CAD). If
 the board parts came from Mouser, with the Zener diodes from DigiKey (Table~\ref{tab:C2}), PCB3 would
-cost 92.32~CAD, which is 12.21~CAD more than the modules. Section~\ref{sec:driver-board-cost}
+cost \$92.32~CAD, which is \$12.21~CAD more than the modules. Section~\ref{sec:driver-board-cost}
 explains why the team accepts the higher cost of PCB3.
 
